@@ -1,0 +1,12 @@
+.venv
+.oqs
+.pgdata
+.qvault_keystore
+__pycache__
+*.py[cod]
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.env
+*.log
+.DS_Store
