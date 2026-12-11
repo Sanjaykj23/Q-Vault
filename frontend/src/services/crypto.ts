@@ -42,4 +42,26 @@ export const cryptoService = {
     const res = await apiClient.post<ArtifactAnalysisResponse>('/quantum/analyze', { artifact });
     return res.data;
   },
+
+  async getQkdStatus(): Promise<import('../types').QKDSystemStatus> {
+    const res = await apiClient.get<import('../types').QKDSystemStatus>('/qkd/status');
+    return res.data;
+  },
+
+  async simulateBb84(
+    payload: import('../types').BB84SimulateRequest,
+  ): Promise<import('../types').BB84SimulationResponse> {
+    const res = await apiClient.post<import('../types').BB84SimulationResponse>('/qkd/simulate/bb84', payload);
+    return res.data;
+  },
+
+  async simulateHybridHandshake(
+    payload: import('../types').HybridHandshakeSimulateRequest,
+  ): Promise<import('../types').HybridHandshakeSimulateResponse> {
+    const res = await apiClient.post<import('../types').HybridHandshakeSimulateResponse>(
+      '/qkd/simulate/hybrid-handshake',
+      payload,
+    );
+    return res.data;
+  },
 };

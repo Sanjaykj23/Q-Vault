@@ -13,6 +13,7 @@ import {
   LogOut,
   MessageSquareLock,
   Radar,
+  Radio,
   ShieldAlert,
   ShieldCheck,
   UserCircle,
@@ -73,6 +74,7 @@ export const PortalLayout: React.FC<{ children: React.ReactNode }> = ({ children
     { to: '/auditor/packets', label: 'Attack & HNDL Lab', icon: <ShieldAlert className="h-4 w-4" /> },
     { to: '/auditor/events', label: 'Security Events', icon: <Activity className="h-4 w-4" /> },
     { to: '/auditor/quantum-estimator', label: 'Quantum Estimator', icon: <Cpu className="h-4 w-4" /> },
+    { to: '/auditor/qkd-hybrid', label: 'QKD & Hybrid Lab', icon: <Radio className="h-4 w-4" /> },
     { to: '/auditor/cryptographic-status', label: 'PQC & Key Lifecycle', icon: <ShieldCheck className="h-4 w-4" /> },
     { to: '/auditor/audit-logs', label: 'Audit Hash-Chain', icon: <FileText className="h-4 w-4" /> },
   ];

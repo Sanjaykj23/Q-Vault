@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { KeyRound, RefreshCw, ShieldCheck } from 'lucide-react';
+import { KeyRound, Radio, RefreshCw, ShieldCheck } from 'lucide-react';
 import { cryptoService } from '../../services/crypto';
 import { useAuth } from '../../context/AuthContext';
 import { AlertBanner, Badge, Button, Card, CardHeader, Spinner } from '../../components/ui/primitives';
@@ -48,12 +49,20 @@ export const PQCStatusPage: React.FC = () => {
             Live NIST FIPS 203/204 module status backed by liboqs {status.liboqs_version}.
           </p>
         </div>
-        {hasPermission('pqc:manage_keys') && (
-          <Button onClick={() => rotateMutation.mutate()} loading={rotateMutation.isPending}>
-            <RefreshCw className="h-4 w-4" />
-            Rotate ML-DSA-65 Identity Key
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/auditor/qkd-hybrid">
+            <Button variant="secondary">
+              <Radio className="h-4 w-4" />
+              Open Phase 2 QKD &amp; Hybrid Lab
+            </Button>
+          </Link>
+          {hasPermission('pqc:manage_keys') && (
+            <Button onClick={() => rotateMutation.mutate()} loading={rotateMutation.isPending}>
+              <RefreshCw className="h-4 w-4" />
+              Rotate ML-DSA-65 Identity Key
+            </Button>
+          )}
+        </div>
       </div>
 
       <AlertBanner tone="info" title="Protocol Boundary Disclosure" message={status.browser_pqc_label} />

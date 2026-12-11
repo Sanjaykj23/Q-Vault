@@ -26,6 +26,7 @@ import { AuditLogsPage } from '../features/auditor/AuditLogsPage';
 import { AttackSimulatorPage } from '../features/attack-simulator/AttackSimulatorPage';
 import { LiveInterceptorPage } from '../features/attack-simulator/LiveInterceptorPage';
 import { QuantumEstimatorPage } from '../features/pqc/QuantumEstimatorPage';
+import { QKDHybridLabPage } from '../features/pqc/QKDHybridLabPage';
 import { PQCStatusPage } from '../features/pqc/PQCStatusPage';
 
 const ProtectedRoute: React.FC<{
@@ -224,6 +225,14 @@ export const AppRouter: React.FC = () => {
         element={
           <ProtectedRoute allowedRoles={AUDITOR_ROLES}>
             <QuantumEstimatorPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/auditor/qkd-hybrid"
+        element={
+          <ProtectedRoute allowedRoles={AUDITOR_ROLES}>
+            <QKDHybridLabPage />
           </ProtectedRoute>
         }
       />

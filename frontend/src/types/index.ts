@@ -383,3 +383,99 @@ export interface ArtifactAnalysisResponse {
   explanation: string;
   estimator_model: QuantumEstimate;
 }
+
+export type QKDTrafficPriority = 'ROUTINE' | 'HIGH' | 'CRITICAL';
+export type QKDLinkState = 'UP' | 'DEGRADED' | 'DOWN' | 'UNKNOWN';
+
+export interface QKDSystemStatus {
+  hardware_kme_configured: boolean;
+  provider_status_code: string;
+  provider_name: string;
+  etsi_standard_target: string;
+  simulation_and_test_kme_ready: boolean;
+  default_qber_threshold_percent: number;
+  critical_key_reserve: number;
+  supported_priorities: QKDTrafficPriority[];
+  honesty_disclosure: string;
+}
+
+export interface BB84SimulateRequest {
+  rounds: number;
+  test_fraction: number;
+  photon_loss_probability: number;
+  bit_flip_probability: number;
+  eve_interception_probability: number;
+  qber_threshold_percent: number;
+}
+
+export interface FailoverDecision {
+  accept_qkd: boolean;
+  mode: string;
+  severity: string;
+  reason: string;
+}
+
+export interface BB84SimulationResponse {
+  rounds_requested: number;
+  photons_received: number;
+  sifted_bits: number;
+  disclosed_test_bits: number;
+  detected_errors: number;
+  sample_sufficient: boolean;
+  qber_percent: number | null;
+  qber_ci95_lower_percent: number | null;
+  qber_ci95_upper_percent: number | null;
+  eve_interception_probability: number;
+  key_generation_permitted: boolean;
+  telemetry_notice: string;
+  failover_decision: FailoverDecision;
+  event_id: string;
+}
+
+export interface HybridHandshakeSimulateRequest {
+  priority: QKDTrafficPriority;
+  link_state: QKDLinkState;
+  eve_interception_probability: number;
+  photon_loss_probability: number;
+  bit_flip_probability: number;
+  rounds: number;
+  kme_pool_keys: number;
+  qber_threshold_percent: number;
+}
+
+export interface ETSIKMETraceStep {
+  step: string;
+  method: string;
+  path: string;
+  status_code: number;
+  detail: string;
+}
+
+export interface HybridHandshakeSimulateResponse {
+  mode: string;
+  priority: string;
+  link_state: string;
+  qber_percent: number | null;
+  qber_ci95_upper_percent: number | null;
+  reason: string;
+  pqc_session_id: string;
+  derived_key_id: string;
+  derived_key_fingerprint: string;
+  peer_keys_match: boolean | null;
+  kme_pool_before: number;
+  kme_pool_after: number;
+  etsi_kme_trace: ETSIKMETraceStep[];
+  bb84_telemetry: {
+    rounds_requested?: number;
+    photons_received?: number;
+    sifted_bits?: number;
+    disclosed_test_bits?: number;
+    detected_errors?: number;
+    sample_sufficient?: boolean;
+    qber_percent?: number | null;
+    qber_ci95_lower_percent?: number | null;
+    qber_ci95_upper_percent?: number | null;
+    key_generation_permitted?: boolean;
+  };
+  event_id: string;
+}

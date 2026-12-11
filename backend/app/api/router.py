@@ -13,6 +13,7 @@ from app.api.v1 import (
     messages,
     payments,
     pqc,
+    qkd,
     security,
     statements,
     transactions,
@@ -33,3 +34,4 @@ api_v1_router.include_router(messages.router)
 api_v1_router.include_router(audit.router)
 api_v1_router.include_router(security.router)
 api_v1_router.include_router(pqc.router)
+api_v1_router.include_router(qkd.router)
