@@ -62,6 +62,10 @@ def normalize_async_database_url(raw_url: str) -> tuple[str, dict[str, object]]:
     ):
         connect_args.setdefault("ssl", "require")
 
+    # PgBouncer / Neon "-pooler" hosts in transaction pooling mode require disabling asyncpg's prepared statement cache
+    if parsed.hostname and "-pooler" in parsed.hostname:
+        connect_args.setdefault("statement_cache_size", 0)
+
     new_query = urlencode(query, doseq=True)
     normalized = urlunparse(parsed._replace(query=new_query))
     return normalized, connect_args
