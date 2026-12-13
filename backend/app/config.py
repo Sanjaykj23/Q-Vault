@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import base64
+import re
+import textwrap
 from functools import lru_cache
 from typing import Literal
 from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
@@ -124,9 +126,23 @@ class Settings(BaseSettings):
         cleaned = v.strip()
         if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in {'"', "'"}:
             cleaned = cleaned[1:-1].strip()
-        if "\\n" in cleaned:
-            cleaned = cleaned.replace("\\n", "\n")
-        return cleaned.replace("\r\n", "\n")
+        if cleaned.startswith("base64:"):
+            try:
+                cleaned = base64.b64decode(cleaned[len("base64:") :].strip()).decode("utf-8")
+            except Exception:
+                pass
+        cleaned = cleaned.replace("\\\\n", "\n").replace("\\n", "\n").replace("\r\n", "\n")
+        match = re.search(
+            r"-----BEGIN ([A-Z0-9 ]+)-----\s*(.*?)\s*-----END ([A-Z0-9 ]+)-----",
+            cleaned,
+            flags=re.DOTALL,
+        )
+        if match:
+            header_label, body_raw, footer_label = match.group(1), match.group(2), match.group(3)
+            body_b64 = re.sub(r"\s+", "", body_raw)
+            wrapped = textwrap.fill(body_b64, 64)
+            return f"-----BEGIN {header_label}-----\n{wrapped}\n-----END {footer_label}-----\n"
+        return cleaned
 
     @model_validator(mode="after")
     def _validate_critical_secrets(self) -> Settings:
@@ -158,14 +174,29 @@ class Settings(BaseSettings):
         from cryptography.hazmat.primitives import serialization
 
         try:
-            serialization.load_pem_private_key(
+            priv_obj = serialization.load_pem_private_key(
                 self.JWT_PRIVATE_KEY.encode("utf-8"), password=None
             )
-            serialization.load_pem_public_key(self.JWT_PUBLIC_KEY.encode("utf-8"))
         except Exception as exc:
+            raise ConfigurationError("JWT_PRIVATE_KEY is not a valid PEM private key.") from exc
+
+        try:
+            pub_obj = serialization.load_pem_public_key(self.JWT_PUBLIC_KEY.encode("utf-8"))
+        except Exception as exc:
+            raise ConfigurationError("JWT_PUBLIC_KEY is not a valid PEM public key.") from exc
+
+        derived_pub = priv_obj.public_key().public_bytes(
+            serialization.Encoding.PEM,
+            serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        provided_pub = pub_obj.public_bytes(
+            serialization.Encoding.PEM,
+            serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+        if derived_pub != provided_pub:
             raise ConfigurationError(
-                "JWT_PRIVATE_KEY or JWT_PUBLIC_KEY is not a valid PEM key."
-            ) from exc
+                "JWT_PRIVATE_KEY and JWT_PUBLIC_KEY do not belong to the same keypair."
+            )
 
         if self.APP_ENV == "production" and not self.COOKIE_SECURE:
             raise ConfigurationError("COOKIE_SECURE must be true in production.")
