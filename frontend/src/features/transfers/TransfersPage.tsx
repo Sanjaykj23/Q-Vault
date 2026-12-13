@@ -95,8 +95,8 @@ export const TransfersPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold text-white">Funds Transfer Desk</h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <h1 className="font-display text-2xl font-bold text-[#111613]">Funds Transfer Desk</h1>
+        <p className="text-xs text-[#58635B] mt-1">
           Atomic PostgreSQL row-locked double-entry execution with idempotency protection.
         </p>
       </div>
@@ -104,9 +104,9 @@ export const TransfersPage: React.FC = () => {
       {errorMsg && <AlertBanner tone="error" title="Transfer Rejected" message={errorMsg} />}
 
       {receipt && (
-        <Card className="border-emerald-500/40 bg-emerald-950/20 p-6 space-y-3">
+        <Card className="border-[#1D4734]/35 bg-[#E4E8E3]/60 p-6 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2 text-emerald-300 font-semibold">
+            <div className="flex items-center gap-2 text-[#1D4734] font-display font-semibold">
               <CheckCircle2 className="h-5 w-5" />
               Transaction Receipt
             </div>
@@ -114,67 +114,68 @@ export const TransfersPage: React.FC = () => {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
-              <span className="text-slate-400">Reference ID:</span>{' '}
-              <span className="font-mono text-white">{receipt.reference_id}</span>
+              <span className="text-[#58635B]">Reference ID:</span>{' '}
+              <span className="font-mono font-semibold text-[#111613]">{receipt.reference_id}</span>
             </div>
             <div>
-              <span className="text-slate-400">Amount:</span>{' '}
-              <span className="font-semibold text-emerald-300">
+              <span className="text-[#58635B]">Amount:</span>{' '}
+              <span className="font-display font-bold text-[#1D4734]">
                 {formatINRFromPaise(receipt.amount_paise)}
               </span>
             </div>
             <div>
-              <span className="text-slate-400">From:</span>{' '}
-              <span className="font-mono text-slate-200">{receipt.sender_masked_account}</span>
+              <span className="text-[#58635B]">From:</span>{' '}
+              <span className="font-mono text-[#111613]">{receipt.sender_masked_account}</span>
             </div>
             <div>
-              <span className="text-slate-400">To:</span>{' '}
-              <span className="font-mono text-slate-200">{receipt.receiver_masked_account}</span>
+              <span className="text-[#58635B]">To:</span>{' '}
+              <span className="font-mono text-[#111613]">{receipt.receiver_masked_account}</span>
             </div>
             <div>
-              <span className="text-slate-400">Completed:</span>{' '}
-              <span className="text-slate-200">{formatDateTime(receipt.completed_at)}</span>
+              <span className="text-[#58635B]">Completed:</span>{' '}
+              <span className="text-[#111613]">{formatDateTime(receipt.completed_at)}</span>
             </div>
             <div>
-              <span className="text-slate-400">Idempotency Key:</span>{' '}
-              <span className="font-mono text-slate-300">{receipt.idempotency_key}</span>
+              <span className="text-[#58635B]">Idempotency Key:</span>{' '}
+              <span className="font-mono text-[#58635B]">{receipt.idempotency_key}</span>
             </div>
           </div>
         </Card>
       )}
 
       {confirming ? (
-        <Card className="p-6 border-amber-500/40 space-y-4">
-          <div className="flex items-center gap-2 text-amber-300 font-semibold">
-            <ShieldCheck className="h-5 w-5" />
+        <Card className="p-6 border-[#E09B6B] space-y-4">
+          <div className="flex items-center gap-2 text-[#6E3610] font-display font-semibold">
+            <ShieldCheck className="h-5 w-5 text-[#E09B6B]" />
             Confirm High-Integrity Transfer
           </div>
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-[#58635B]">
             Please review all transfer details before committing to the immutable ledger.
           </p>
-          <div className="rounded-lg bg-slate-950/80 border border-slate-800 p-4 space-y-2 text-sm">
+          <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-4 space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-slate-400">Recipient Account</span>
-              <span className="font-mono text-white">{confirming.receiver_account_number}</span>
+              <span className="text-[#58635B]">Recipient Account</span>
+              <span className="font-mono font-semibold text-[#111613]">
+                {confirming.receiver_account_number}
+              </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Amount</span>
-              <span className="font-bold text-emerald-300">
+              <span className="text-[#58635B]">Amount</span>
+              <span className="font-display font-bold text-[#1D4734]">
                 {formatINRFromPaise(Math.round(Number(confirming.amount_inr) * 100))}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Description</span>
-              <span className="text-slate-200">{confirming.description || 'Internal Transfer'}</span>
+              <span className="text-[#58635B]">Description</span>
+              <span className="text-[#111613]">{confirming.description || 'Internal Transfer'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Idempotency Token</span>
-              <span className="font-mono text-xs text-slate-400">{idemKey}</span>
+              <span className="text-[#58635B]">Idempotency Token</span>
+              <span className="font-mono text-xs text-[#58635B]">{idemKey}</span>
             </div>
           </div>
           <div className="flex gap-3">
             <Button
-              variant="emerald"
               loading={transferMutation.isPending}
               onClick={() => transferMutation.mutate(confirming)}
             >
@@ -190,10 +191,10 @@ export const TransfersPage: React.FC = () => {
           <CardHeader title="Initiate Internal INR Transfer" subtitle="Protected by CSRF + Idempotency" />
           <form onSubmit={handleSubmit((v) => setConfirming(v))} className="p-6 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">From Account</label>
+              <label className="block text-xs font-medium text-[#2F3A33] mb-1.5">From Account</label>
               <select
                 defaultValue={activeAccounts[0]?.id ?? ''}
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                className="qv-input"
                 {...register('sender_account_id')}
               >
                 {activeAccounts.map((a) => (
@@ -203,13 +204,13 @@ export const TransfersPage: React.FC = () => {
                 ))}
               </select>
               {errors.sender_account_id && (
-                <p className="mt-1 text-xs text-rose-400">{errors.sender_account_id.message}</p>
+                <p className="mt-1 text-xs text-[#B91C1C]">{errors.sender_account_id.message}</p>
               )}
             </div>
 
             {beneficiariesQuery.data && beneficiariesQuery.data.length > 0 && (
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1.5">
                   Saved Beneficiaries (Optional Quick Fill)
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -218,7 +219,7 @@ export const TransfersPage: React.FC = () => {
                       type="button"
                       key={b.id}
                       onClick={() => setValue('receiver_account_number', b.account_number)}
-                      className="rounded-lg border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs text-slate-200 cursor-pointer"
+                      className="rounded-xl border border-[#CFD7CE] bg-[#F7F8F5] hover:bg-[#E4E8E3] px-3 py-1.5 text-xs font-medium text-[#111613] cursor-pointer"
                     >
                       {b.nickname} ({b.masked_account_number})
                     </button>
@@ -228,17 +229,17 @@ export const TransfersPage: React.FC = () => {
             )}
 
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              <label className="block text-xs font-medium text-[#2F3A33] mb-1.5">
                 Recipient Account Number
               </label>
               <input
                 type="text"
                 placeholder="4096XXXXXXXXXX"
-                className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white font-mono"
+                className="qv-input font-mono"
                 {...register('receiver_account_number')}
               />
               {errors.receiver_account_number && (
-                <p className="mt-1 text-xs text-rose-400">
+                <p className="mt-1 text-xs text-[#B91C1C]">
                   {errors.receiver_account_number.message}
                 </p>
               )}
@@ -246,27 +247,27 @@ export const TransfersPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">Amount (INR)</label>
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1.5">Amount (INR)</label>
                 <input
                   type="number"
                   step="0.01"
                   placeholder="2500.00"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                  className="qv-input"
                   {...register('amount_inr')}
                 />
                 {errors.amount_inr && (
-                  <p className="mt-1 text-xs text-rose-400">{errors.amount_inr.message}</p>
+                  <p className="mt-1 text-xs text-[#B91C1C]">{errors.amount_inr.message}</p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1.5">
                   Payment Reference / Note
                 </label>
                 <input
                   type="text"
                   placeholder="Rent, settlement, etc."
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+                  className="qv-input"
                   {...register('description')}
                 />
               </div>

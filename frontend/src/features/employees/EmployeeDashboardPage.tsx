@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Building2, MessageSquareLock, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { apiClient } from '../../services/api';
 import type { EmployeeDashboardData } from '../../types';
-import { Badge, Card, CardHeader, Spinner } from '../../components/ui/primitives';
+import { Badge, Card, CardHeader, Spinner, StatTile } from '../../components/ui/primitives';
 
 export const EmployeeDashboardPage: React.FC = () => {
   const dashQuery = useQuery({
@@ -20,8 +20,10 @@ export const EmployeeDashboardPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Employee Operations Portal</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="font-display text-2xl font-bold text-[#111613]">
+            Employee Operations Portal
+          </h1>
+          <p className="text-xs text-[#58635B] mt-1">
             {data.employee.full_name} · {data.employee.employee_code} · {data.employee.department} ({data.employee.branch})
           </p>
         </div>
@@ -35,47 +37,38 @@ export const EmployeeDashboardPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Unread Internal Messages</span>
-            <MessageSquareLock className="h-4 w-4 text-blue-400" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-white">{data.unread_messages_count}</div>
-          <div className="mt-1 text-xs text-slate-400">AES-256-GCM protected</div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>High/Critical Security Alerts</span>
-            <ShieldAlert className="h-4 w-4 text-rose-400" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-rose-300">
-            {data.active_security_alerts_count}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">
-            Out of {data.recent_security_events_count} total events
-          </div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Active Customer Accounts</span>
-            <Building2 className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-white">{data.total_accounts_count}</div>
-          <div className="mt-1 text-xs text-slate-400">PostgreSQL ledger backed</div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Completed Transfers</span>
-            <ShieldCheck className="h-4 w-4 text-blue-400" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-white">
-            {data.total_completed_transfers_count}
-          </div>
-          <div className="mt-1 text-xs text-slate-400">Double-entry verified</div>
-        </Card>
+        <StatTile
+          tone="sand"
+          tag="AES-256-GCM"
+          label="Unread Internal Messages"
+          value={data.unread_messages_count}
+          sublabel="Server-mediated encrypted channels"
+          icon={<MessageSquareLock className="h-4 w-4" />}
+        />
+        <StatTile
+          tone="rose"
+          tag={`${data.recent_security_events_count} Total`}
+          label="High/Critical Alerts"
+          value={data.active_security_alerts_count}
+          sublabel="Security telemetry queue"
+          icon={<ShieldAlert className="h-4 w-4" />}
+        />
+        <StatTile
+          tone="teal"
+          tag="LEDGER"
+          label="Active Customer Accounts"
+          value={data.total_accounts_count}
+          sublabel="PostgreSQL ledger backed"
+          icon={<Building2 className="h-4 w-4" />}
+        />
+        <StatTile
+          tone="copper"
+          tag="SETTLED"
+          label="Completed Transfers"
+          value={data.total_completed_transfers_count}
+          sublabel="Double-entry verified"
+          icon={<ShieldCheck className="h-4 w-4" />}
+        />
       </div>
 
       <Card>
@@ -83,7 +76,9 @@ export const EmployeeDashboardPage: React.FC = () => {
           title="Cryptographic Operational Suite"
           subtitle="Active backend protocol stack"
         />
-        <div className="p-5 text-xs text-slate-300 font-mono">{data.pqc_algorithm_suite}</div>
+        <div className="p-5 text-xs text-[#1D4734] font-mono font-medium bg-[#F7F8F5] rounded-b-2xl">
+          {data.pqc_algorithm_suite}
+        </div>
       </Card>
     </div>
   );

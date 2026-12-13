@@ -27,8 +27,8 @@ export const TransactionsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Transaction History &amp; Ledger</h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <h1 className="font-display text-2xl font-bold text-[#111613]">Transaction History &amp; Ledger</h1>
+        <p className="text-xs text-[#58635B] mt-1">
           Searchable, paginated double-entry transaction log scoped to your owned accounts.
         </p>
       </div>
@@ -39,7 +39,7 @@ export const TransactionsPage: React.FC = () => {
           action={
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative">
-                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-2.5" />
+                <Search className="h-3.5 w-3.5 text-[#58635B] absolute left-3 top-2.5" />
                 <input
                   type="text"
                   value={referenceSearch}
@@ -48,7 +48,7 @@ export const TransactionsPage: React.FC = () => {
                     setPage(1);
                   }}
                   placeholder="Reference ID..."
-                  className="rounded-lg border border-slate-700 bg-slate-950 pl-8 pr-3 py-1.5 text-xs text-white"
+                  className="qv-input pl-8 py-1.5 text-xs w-44"
                 />
               </div>
               <select
@@ -57,7 +57,7 @@ export const TransactionsPage: React.FC = () => {
                   setDirection(e.target.value);
                   setPage(1);
                 }}
-                className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+                className="qv-input py-1.5 text-xs w-auto"
               >
                 <option value="">All Directions</option>
                 <option value="DEBIT">DEBIT (Outbound)</option>
@@ -78,7 +78,7 @@ export const TransactionsPage: React.FC = () => {
           ) : (
             <>
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 text-slate-400 uppercase">
+                <thead className="border-b border-[#E5EAE3] text-[#58635B] uppercase">
                   <tr>
                     <th className="py-2.5 pr-3">Date</th>
                     <th className="py-2.5 pr-3">Reference</th>
@@ -89,17 +89,19 @@ export const TransactionsPage: React.FC = () => {
                     <th className="py-2.5 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-[#EEF2ED]">
                   {txQuery.data.items.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-slate-800/30">
-                      <td className="py-3 pr-3 text-slate-300 whitespace-nowrap">
+                    <tr key={tx.id} className="hover:bg-[#F7F8F5]">
+                      <td className="py-3 pr-3 text-[#58635B] whitespace-nowrap">
                         {formatDateTime(tx.created_at)}
                       </td>
-                      <td className="py-3 pr-3 font-mono text-slate-200">{tx.reference_id}</td>
-                      <td className="py-3 pr-3 text-slate-200">
+                      <td className="py-3 pr-3 font-mono font-medium text-[#111613]">
+                        {tx.reference_id}
+                      </td>
+                      <td className="py-3 pr-3 text-[#111613]">
                         {tx.description || tx.transaction_type}
                       </td>
-                      <td className="py-3 pr-3 font-mono text-slate-400">
+                      <td className="py-3 pr-3 font-mono text-[#58635B]">
                         {tx.direction === 'CREDIT'
                           ? tx.sender_masked_account ?? 'SYSTEM'
                           : tx.receiver_masked_account}
@@ -115,8 +117,8 @@ export const TransactionsPage: React.FC = () => {
                         </Badge>
                       </td>
                       <td
-                        className={`py-3 text-right font-semibold whitespace-nowrap ${
-                          tx.direction === 'CREDIT' ? 'text-emerald-400' : 'text-slate-100'
+                        className={`py-3 text-right font-display font-semibold whitespace-nowrap ${
+                          tx.direction === 'CREDIT' ? 'text-[#1D4734]' : 'text-[#111613]'
                         }`}
                       >
                         {tx.direction === 'CREDIT' ? '+' : '-'}
@@ -127,7 +129,7 @@ export const TransactionsPage: React.FC = () => {
                 </tbody>
               </table>
 
-              <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
+              <div className="mt-4 flex items-center justify-between text-xs text-[#58635B]">
                 <span>
                   Page {txQuery.data.page} · Total {txQuery.data.total} record(s)
                 </span>

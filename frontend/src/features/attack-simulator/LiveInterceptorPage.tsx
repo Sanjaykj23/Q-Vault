@@ -131,10 +131,10 @@ export const LiveInterceptorPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">
+          <h1 className="font-display text-2xl font-bold text-[#111613]">
             Live Adversary Wiretap &amp; Active Attack Console
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#58635B] mt-1">
             Watch live transfers from another browser appear here in real time, capture the PQC
             key/ciphertext metadata, and test active decryption, replay, tampering, and MITM attacks.
           </p>
@@ -167,7 +167,7 @@ export const LiveInterceptorPage: React.FC = () => {
           <CardHeader
             title="Live Intercepted Wire Feed"
             subtitle="Real-time transfers + lab captures"
-            action={<Radio className="h-4 w-4 text-rose-400 animate-pulse" />}
+            action={<Radio className="h-4 w-4 text-[#B91C1C] animate-pulse" />}
           />
           <div className="p-3 space-y-2 max-h-[600px] overflow-y-auto">
             {packetsQuery.isLoading ? (
@@ -180,29 +180,36 @@ export const LiveInterceptorPage: React.FC = () => {
             ) : (
               packets.map((pkt) => {
                 const isLiveWire = pkt.capture_id.startsWith('WIRE-');
+                const isSelected = pkt.capture_id === activeCaptureId;
                 return (
                   <button
                     key={pkt.capture_id}
                     type="button"
                     onClick={() => setSelectedCaptureId(pkt.capture_id)}
-                    className={`w-full text-left rounded-lg border p-3 transition-colors cursor-pointer ${
-                      pkt.capture_id === activeCaptureId
-                        ? 'border-rose-500/50 bg-rose-500/10'
-                        : 'border-slate-800 bg-slate-950/60 hover:bg-slate-800/50'
+                    className={`w-full text-left rounded-xl border p-3 transition-colors cursor-pointer ${
+                      isSelected
+                        ? 'border-[#1D4734] bg-[#1D4734] text-white'
+                        : 'border-[#DCE3DA] bg-[#F7F8F5] text-[#111613] hover:bg-[#E4E8E3]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold text-white">
-                        {pkt.capture_id}
-                      </span>
+                      <span className="font-mono text-xs font-semibold">{pkt.capture_id}</span>
                       <Badge tone={isLiveWire ? 'rose' : 'slate'}>
                         {isLiveWire ? 'LIVE WIRE' : 'SIMULATION'}
                       </Badge>
                     </div>
-                    <div className="text-[11px] text-slate-300 mt-1 truncate">
+                    <div
+                      className={`text-[11px] mt-1 truncate ${
+                        isSelected ? 'text-white/85' : 'text-[#2F3A33]'
+                      }`}
+                    >
                       {pkt.sender_label} → {pkt.receiver_label}
                     </div>
-                    <div className="text-[10px] text-slate-500 mt-0.5">
+                    <div
+                      className={`text-[10px] mt-0.5 ${
+                        isSelected ? 'text-white/65' : 'text-[#58635B]'
+                      }`}
+                    >
                       {pkt.ciphertext_size_bytes} B · {formatDateTime(pkt.captured_at)}
                     </div>
                   </button>
@@ -243,32 +250,32 @@ export const LiveInterceptorPage: React.FC = () => {
             ) : (
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                    <div className="text-slate-400">Intercepted Key ID (Public Metadata)</div>
+                  <div className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-3">
+                    <div className="text-[#58635B]">Intercepted Key ID (Public Metadata)</div>
                     <div className="mt-1 flex items-center justify-between gap-2">
-                      <span className="font-mono text-emerald-300 truncate">
+                      <span className="font-mono font-semibold text-[#1D4734] truncate">
                         {activePacket.key_id}
                       </span>
                       <button
                         type="button"
                         onClick={() => void copyText('key', activePacket.key_id)}
-                        className="text-blue-400 hover:text-blue-300 shrink-0 cursor-pointer"
+                        className="text-[#1D4734] hover:opacity-75 shrink-0 cursor-pointer"
                         title="Copy Key ID"
                       >
                         <Copy className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   </div>
-                  <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-3">
-                    <div className="text-slate-400">Capture ID / Algorithms</div>
+                  <div className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-3">
+                    <div className="text-[#58635B]">Capture ID / Algorithms</div>
                     <div className="mt-1 flex items-center justify-between gap-2">
-                      <span className="font-mono text-white truncate">
+                      <span className="font-mono font-semibold text-[#111613] truncate">
                         {activePacket.capture_id} ({activePacket.kem_algorithm})
                       </span>
                       <button
                         type="button"
                         onClick={() => void copyText('capture', activePacket.capture_id)}
-                        className="text-blue-400 hover:text-blue-300 shrink-0 cursor-pointer"
+                        className="text-[#1D4734] hover:opacity-75 shrink-0 cursor-pointer"
                         title="Copy Capture ID"
                       >
                         <Copy className="h-3.5 w-3.5" />
@@ -277,28 +284,28 @@ export const LiveInterceptorPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="rounded-lg border border-slate-800 bg-slate-950 p-3.5">
+                <div className="rounded-xl bg-[#111613] text-[#E4E8E3] p-4">
                   <div className="flex items-center justify-between gap-2 mb-1.5 text-xs">
-                    <span className="font-semibold text-slate-300">
+                    <span className="font-semibold text-white">
                       Intercepted AES-256-GCM Ciphertext (Copy &amp; Paste into Quantum Estimator)
                     </span>
                     <button
                       type="button"
                       onClick={() => void copyText('ciphertext', activePacket.ciphertext_b64)}
-                      className="inline-flex items-center gap-1 text-blue-400 hover:text-blue-300 cursor-pointer"
+                      className="inline-flex items-center gap-1 text-[#E09B6B] hover:underline cursor-pointer"
                     >
                       <Copy className="h-3.5 w-3.5" />
                       {copiedLabel === 'ciphertext' ? 'Copied!' : 'Copy Ciphertext'}
                     </button>
                   </div>
-                  <pre className="text-[11px] font-mono text-amber-200/90 break-all whitespace-pre-wrap">
+                  <pre className="text-[11px] font-mono text-[#E09B6B] break-all whitespace-pre-wrap">
                     {activePacket.ciphertext_b64}
                   </pre>
                 </div>
 
                 {/* Live Adversary Attack Controls */}
-                <div className="rounded-xl border border-rose-500/30 bg-rose-950/10 p-4 space-y-3">
-                  <div className="text-xs font-semibold text-rose-200">
+                <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-4 space-y-3">
+                  <div className="text-xs font-semibold text-[#991B1B]">
                     Execute Live Attacks Against This Intercepted Transfer
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2">
@@ -307,7 +314,7 @@ export const LiveInterceptorPage: React.FC = () => {
                       value={guessedKeyHex}
                       onChange={(e) => setGuessedKeyHex(e.target.value)}
                       placeholder="Optional 64-char hex 256-bit key guess (leave blank for random guess)"
-                      className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono text-white"
+                      className="qv-input flex-1 font-mono text-xs"
                     />
                     <Button
                       variant="danger"
@@ -341,7 +348,7 @@ export const LiveInterceptorPage: React.FC = () => {
                       loading={mitmMutation.isPending}
                       onClick={() => mitmMutation.mutate()}
                     >
-                      <ShieldAlert className="h-4 w-4 text-amber-400" />
+                      <ShieldAlert className="h-4 w-4 text-[#B45309]" />
                       Inject Rogue ML-KEM Key (MITM)
                     </Button>
                   </div>

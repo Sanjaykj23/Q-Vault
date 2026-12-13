@@ -71,21 +71,21 @@ export const QuantumEstimatorPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="font-display text-2xl font-bold text-[#111613]">
           Harvest Now, Decrypt Later (HNDL) &amp; Quantum Security Estimator
         </h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-[#58635B] mt-1">
           Paste any encrypted key, Q-Vault capture ID (`WIRE-...` / `PKT-...`), PEM public key, or
           ciphertext to automatically detect the algorithm and predict quantum decryption feasibility.
         </p>
       </div>
 
       {/* Interactive Pasted Key / Ciphertext Analyzer */}
-      <Card className="border-blue-500/40">
+      <Card className="border-[#1D4734]/35">
         <CardHeader
           title="Paste Encrypted Key / Ciphertext / Capture ID Detector"
           subtitle="Automatically inspects PEM keys (RSA/ECC), Q-Vault key/capture IDs, JSON envelopes, and Base64/Hex blobs"
-          action={<Search className="h-4 w-4 text-blue-400" />}
+          action={<Search className="h-4 w-4 text-[#1D4734]" />}
         />
         <div className="p-5 space-y-4">
           <div className="flex flex-wrap gap-2">
@@ -130,7 +130,7 @@ export const QuantumEstimatorPage: React.FC = () => {
             value={artifactInput}
             onChange={(e) => setArtifactInput(e.target.value)}
             placeholder="Paste a WIRE-... or PKT-... capture ID, mldsa-... key ID, Base64 ciphertext, JSON envelope, or -----BEGIN PUBLIC KEY----- PEM..."
-            className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-xs font-mono text-slate-100 placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+            className="qv-input font-mono text-xs"
           />
 
           <div className="flex items-center gap-3">
@@ -148,14 +148,14 @@ export const QuantumEstimatorPage: React.FC = () => {
           {analysisErr && <AlertBanner tone="error" message={analysisErr} />}
 
           {analysis && (
-            <div className="rounded-xl border border-slate-700 bg-slate-950/80 p-4 space-y-3">
+            <div className="rounded-2xl border border-[#DCE3DA] bg-[#F7F8F5] p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <div className="text-xs text-slate-400">Detected Algorithm &amp; Format</div>
-                  <div className="text-base font-bold text-white font-mono">
+                  <div className="text-xs text-[#58635B]">Detected Algorithm &amp; Format</div>
+                  <div className="font-display text-lg font-bold text-[#111613] font-mono">
                     {analysis.detected_algorithm}
                   </div>
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-[#58635B]">
                     Format: {analysis.detected_format} · Size: {analysis.byte_length} bytes (
                     {analysis.bit_length} bits)
                   </div>
@@ -173,18 +173,18 @@ export const QuantumEstimatorPage: React.FC = () => {
                 message={analysis.breaking_time_prediction}
               />
 
-              <p className="text-xs text-slate-300 leading-relaxed">{analysis.explanation}</p>
+              <p className="text-xs text-[#2F3A33] leading-relaxed">{analysis.explanation}</p>
             </div>
           )}
         </div>
       </Card>
 
       {/* HNDL Explainer */}
-      <Card className="p-5 border-slate-800 bg-slate-900/90">
+      <Card className="p-5 bg-[#FDF3EC] border-[#E09B6B]/60">
         <div className="flex items-start gap-3">
-          <ShieldAlert className="h-5 w-5 text-amber-400 shrink-0 mt-0.5" />
-          <div className="space-y-1.5 text-xs text-slate-300 leading-relaxed">
-            <div className="text-sm font-semibold text-white">
+          <ShieldAlert className="h-5 w-5 text-[#B45309] shrink-0 mt-0.5" />
+          <div className="space-y-1.5 text-xs text-[#4A250B] leading-relaxed">
+            <div className="font-display text-sm font-semibold text-[#111613]">
               Understanding the Harvest Now, Decrypt Later (HNDL) Threat
             </div>
             <p>
@@ -192,7 +192,7 @@ export const QuantumEstimatorPage: React.FC = () => {
               waits for fault-tolerant quantum computers. When sufficient logical qubits become
               available, Shor&apos;s algorithm breaks RSA and ECC key exchanges retroactively, exposing
               long-lived sensitive banking data. Migrating key encapsulation to{' '}
-              <span className="text-emerald-300 font-semibold">ML-KEM-768 (FIPS 203)</span>{' '}
+              <span className="text-[#1D4734] font-semibold">ML-KEM-768 (FIPS 203)</span>{' '}
               eliminates Shor-vulnerable key exchange today.
             </p>
           </div>
@@ -209,19 +209,21 @@ export const QuantumEstimatorPage: React.FC = () => {
               key={m.algorithm}
               type="button"
               onClick={() => setSelectedAlg(m.algorithm)}
-              className={`text-left rounded-xl border p-4 transition-colors cursor-pointer ${
+              className={`text-left rounded-2xl border p-4 transition-all cursor-pointer ${
                 isSelected
-                  ? 'border-blue-500 bg-blue-600/15'
-                  : 'border-slate-800 bg-slate-900/70 hover:bg-slate-800/70'
+                  ? 'border-[#1D4734] bg-[#1D4734] text-white shadow-sm'
+                  : 'border-[#D5DDD3] bg-white text-[#111613] hover:bg-[#F7F8F5]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-sm font-bold text-white">{m.algorithm}</span>
+                <span className="font-mono text-sm font-bold">{m.algorithm}</span>
                 <Badge tone={isVulnerable ? 'rose' : 'emerald'}>
                   {isVulnerable ? 'SHOR VULNERABLE' : 'QUANTUM SAFE'}
                 </Badge>
               </div>
-              <div className="mt-1.5 text-xs text-slate-400">{m.category}</div>
+              <div className={`mt-1.5 text-xs ${isSelected ? 'text-white/75' : 'text-[#58635B]'}`}>
+                {m.category}
+              </div>
             </button>
           );
         })}
@@ -247,41 +249,45 @@ export const QuantumEstimatorPage: React.FC = () => {
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
-                <div className="text-slate-400">Primary Quantum Attack Algorithm</div>
-                <div className="text-sm font-semibold text-white mt-1">{active.attack_algorithm}</div>
+              <div className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-4">
+                <div className="text-[#58635B]">Primary Quantum Attack Algorithm</div>
+                <div className="font-display text-sm font-semibold text-[#111613] mt-1">
+                  {active.attack_algorithm}
+                </div>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
-                <div className="text-slate-400">Runtime / Complexity Estimate</div>
-                <div className="text-sm font-semibold text-white mt-1">{active.runtime_estimate}</div>
+              <div className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-4">
+                <div className="text-[#58635B]">Runtime / Complexity Estimate</div>
+                <div className="font-display text-sm font-semibold text-[#111613] mt-1">
+                  {active.runtime_estimate}
+                </div>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
-                <div className="text-slate-400">Logical &amp; Physical Qubit Estimates</div>
-                <div className="text-slate-200 mt-1">Logical: {active.logical_qubits}</div>
-                <div className="text-slate-400 mt-0.5">Physical: {active.physical_qubits}</div>
+              <div className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-4">
+                <div className="text-[#58635B]">Logical &amp; Physical Qubit Estimates</div>
+                <div className="text-[#111613] font-medium mt-1">Logical: {active.logical_qubits}</div>
+                <div className="text-[#58635B] mt-0.5">Physical: {active.physical_qubits}</div>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-slate-950/70 p-4">
-                <div className="text-slate-400">Gate Count &amp; Error Correction</div>
-                <div className="text-slate-200 mt-1">{active.gate_count}</div>
-                <div className="text-slate-400 mt-0.5">{active.error_correction_assumptions}</div>
+              <div className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-4">
+                <div className="text-[#58635B]">Gate Count &amp; Error Correction</div>
+                <div className="text-[#111613] font-medium mt-1">{active.gate_count}</div>
+                <div className="text-[#58635B] mt-0.5">{active.error_correction_assumptions}</div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
-                <div className="font-semibold text-slate-200 mb-2 flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-blue-400" />
+              <div className="rounded-xl border border-[#DCE3DA] bg-white p-4">
+                <div className="font-semibold text-[#111613] mb-2 flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-[#1D4734]" />
                   Resource Model Assumptions
                 </div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-300">
+                <ul className="list-disc pl-4 space-y-1 text-[#2F3A33]">
                   {active.assumptions.map((a, i) => (
                     <li key={i}>{a}</li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-4">
-                <div className="font-semibold text-slate-200 mb-2">Scientific Limitations</div>
-                <ul className="list-disc pl-4 space-y-1 text-slate-300">
+              <div className="rounded-xl border border-[#DCE3DA] bg-white p-4">
+                <div className="font-semibold text-[#111613] mb-2">Scientific Limitations</div>
+                <ul className="list-disc pl-4 space-y-1 text-[#2F3A33]">
                   {active.limitations.map((l, i) => (
                     <li key={i}>{l}</li>
                   ))}
@@ -289,32 +295,32 @@ export const QuantumEstimatorPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="border-t border-slate-800 pt-4">
-              <div className="text-xs font-semibold text-slate-200 mb-2 flex items-center gap-1.5">
-                <BookOpen className="h-4 w-4 text-emerald-400" />
+            <div className="border-t border-[#E5EAE3] pt-4">
+              <div className="text-xs font-semibold text-[#111613] mb-2 flex items-center gap-1.5">
+                <BookOpen className="h-4 w-4 text-[#1D4734]" />
                 Cited Literature &amp; Standards Sources
               </div>
               <div className="space-y-2">
                 {active.sources.map((src) => (
                   <div
                     key={src.source_id}
-                    className="rounded-lg border border-slate-800 bg-slate-950/70 p-3.5 text-xs"
+                    className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-3.5 text-xs"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-white">{src.title}</span>
+                      <span className="font-semibold text-[#111613]">{src.title}</span>
                       <a
                         href={src.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-blue-400 hover:underline"
+                        className="inline-flex items-center gap-1 font-semibold text-[#1D4734] hover:underline"
                       >
                         Reference <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
-                    <div className="text-slate-400 mt-0.5">
+                    <div className="text-[#58635B] mt-0.5">
                       {src.authors} · {src.venue} ({src.publication_date})
                     </div>
-                    <p className="text-slate-300 mt-1.5">{src.key_finding}</p>
+                    <p className="text-[#2F3A33] mt-1.5">{src.key_finding}</p>
                   </div>
                 ))}
               </div>

@@ -49,8 +49,8 @@ export const BeneficiariesPage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h1 className="text-2xl font-bold text-white">Verified Beneficiaries</h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <h1 className="font-display text-2xl font-bold text-[#111613]">Verified Beneficiaries</h1>
+        <p className="text-xs text-[#58635B] mt-1">
           Recipient accounts are verified on addition and re-validated at transfer execution time.
         </p>
       </div>
@@ -67,25 +67,27 @@ export const BeneficiariesPage: React.FC = () => {
           className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end"
         >
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Nickname</label>
+            <label className="block text-xs font-medium text-[#2F3A33] mb-1">Nickname</label>
             <input
               type="text"
               required
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
               placeholder="Diya Savings"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="qv-input"
             />
           </div>
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Q-Vault Account Number</label>
+            <label className="block text-xs font-medium text-[#2F3A33] mb-1">
+              Q-Vault Account Number
+            </label>
             <input
               type="text"
               required
               value={accountNumber}
               onChange={(e) => setAccountNumber(e.target.value)}
               placeholder="4096XXXXXXXXXX"
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white font-mono"
+              className="qv-input font-mono"
             />
           </div>
           <Button type="submit" loading={addMutation.isPending}>
@@ -107,23 +109,23 @@ export const BeneficiariesPage: React.FC = () => {
               description="Add a verified Q-Vault recipient account above for faster transfers."
             />
           ) : (
-            <div className="divide-y divide-slate-800">
+            <div className="divide-y divide-[#E9EEE7]">
               {listQuery.data.map((b) => (
-                <div key={b.id} className="py-3 flex items-center justify-between gap-4">
+                <div key={b.id} className="py-3.5 flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-sm font-semibold text-white">
+                    <div className="text-sm font-semibold text-[#111613]">
                       {b.nickname}{' '}
-                      <span className="text-xs font-normal text-slate-400">
+                      <span className="text-xs font-normal text-[#58635B]">
                         ({b.beneficiary_name})
                       </span>
                     </div>
-                    <div className="text-xs font-mono text-slate-400 mt-0.5">
+                    <div className="text-xs font-mono text-[#58635B] mt-0.5">
                       {b.masked_account_number} · Added {formatDateTime(b.created_at)}
                     </div>
                   </div>
                   <Button
                     variant="ghost"
-                    className="text-rose-400 hover:text-rose-300"
+                    className="text-[#B91C1C] hover:bg-[#FEE2E2]"
                     onClick={() => deleteMutation.mutate(b.id)}
                   >
                     <Trash2 className="h-4 w-4" />

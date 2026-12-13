@@ -25,6 +25,7 @@ RUN git clone --depth 1 --branch 0.15.0 https://github.com/open-quantum-safe/lib
 COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
+ARG CODE_CACHE_BUST=20261213
 COPY . .
 
 EXPOSE 8000

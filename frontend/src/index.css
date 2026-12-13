@@ -2,31 +2,92 @@
 
 @layer base {
   :root {
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --qv-pine: #1D4734;
+    --qv-pine-deep: #153627;
+    --qv-sage: #E4E8E3;
+    --qv-paper: #F7F8F5;
+    --qv-surface: #FFFFFF;
+    --qv-ink: #111613;
+    --qv-muted: #58635B;
+    --qv-border: #D5DDD3;
+    --qv-sand: #D4C4BA;
+    --qv-rose: #CAA9A3;
+    --qv-copper: #E09B6B;
+    --qv-teal: #849FA8;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #020617;
-    color: #f8fafc;
+    background-color: var(--qv-sage);
+    color: var(--qv-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    font-variant-numeric: tabular-nums;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  input, select, textarea {
+    color: var(--qv-ink);
   }
 }
 
-/* Custom subtle institutional scrollbars */
+/* Signature Rentify slanted active navigation pill */
+.qv-nav-active {
+  background-color: #E09B6B;
+  color: #111613;
+  clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%);
+}
+
+/* Editorial form inputs & selects */
+.qv-input {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1px solid #CFD7CE;
+  background-color: #FFFFFF;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.875rem;
+  color: #111613;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.qv-input::placeholder {
+  color: #7D8880;
+}
+
+.qv-input:focus {
+  outline: none;
+  border-color: #1D4734;
+  box-shadow: 0 0 0 3px rgba(29, 71, 52, 0.12);
+}
+
+/* Subtle light-paper scrollbars */
 ::-webkit-scrollbar {
   width: 7px;
   height: 7px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #E4E8E3;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 4px;
+  background: #BAC4B8;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #8D9B8C;
 }

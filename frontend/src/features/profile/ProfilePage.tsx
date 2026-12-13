@@ -29,8 +29,8 @@ export const ProfilePage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
-        <h1 className="text-2xl font-bold text-white">Identity Profile</h1>
-        <p className="text-xs text-slate-400 mt-1">Manage your Q-Vault contact information.</p>
+        <h1 className="font-display text-2xl font-bold text-[#111613]">Identity Profile</h1>
+        <p className="text-xs text-[#58635B] mt-1">Manage your Q-Vault contact information.</p>
       </div>
 
       {msg && <AlertBanner tone="success" message={msg} />}
@@ -39,7 +39,7 @@ export const ProfilePage: React.FC = () => {
       <Card>
         <CardHeader
           title={user?.email ?? ''}
-          subtitle="Verified customer identity"
+          subtitle="Verified institutional identity"
           action={
             <div className="flex gap-1.5">
               {user?.roles.map((r) => (
@@ -57,30 +57,32 @@ export const ProfilePage: React.FC = () => {
           }}
           className="p-6 space-y-4"
         >
-          <div className="flex items-center gap-3 pb-2 text-slate-300">
-            <UserCircle className="h-9 w-9 text-blue-400" />
-            <div className="text-xs text-slate-400">Account status: {user?.status}</div>
+          <div className="flex items-center gap-3 pb-2 text-[#111613]">
+            <div className="h-10 w-10 rounded-full bg-[#D4C4BA] flex items-center justify-center text-[#111613]">
+              <UserCircle className="h-5 w-5" />
+            </div>
+            <div className="text-xs text-[#58635B]">Account status: {user?.status}</div>
           </div>
 
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Full Name</label>
+            <label className="block text-xs font-medium text-[#2F3A33] mb-1">Full Name</label>
             <input
               type="text"
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+              className="qv-input"
             />
           </div>
 
           <div>
-            <label className="block text-xs text-slate-300 mb-1">Phone Number</label>
+            <label className="block text-xs font-medium text-[#2F3A33] mb-1">Phone Number</label>
             <input
               type="text"
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white"
+              className="qv-input"
             />
           </div>
 

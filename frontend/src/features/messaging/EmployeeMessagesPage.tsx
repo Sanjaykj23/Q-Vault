@@ -107,8 +107,10 @@ export const EmployeeMessagesPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-white">Internal Encrypted Messaging</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="font-display text-2xl font-bold text-[#111613]">
+            Internal Encrypted Messaging
+          </h1>
+          <p className="text-xs text-[#58635B] mt-1">
             Server-Mediated AES-256-GCM encrypted channels (QKD excluded in Phase 1).
           </p>
         </div>
@@ -127,20 +129,22 @@ export const EmployeeMessagesPage: React.FC = () => {
       {errMsg && <AlertBanner tone="error" message={errMsg} />}
 
       {showNewModal && (
-        <Card className="p-5 space-y-3 border-blue-500/40">
-          <div className="text-sm font-semibold text-white">Create Encrypted Channel</div>
+        <Card className="p-5 space-y-3 border-[#1D4734]/40">
+          <div className="font-display text-sm font-semibold text-[#111613]">
+            Create Encrypted Channel
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               type="text"
               placeholder="Channel title"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="qv-input"
             />
             <select
               value={newType}
               onChange={(e) => setNewType(e.target.value as 'DIRECT' | 'GROUP' | 'DEPARTMENT')}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"
+              className="qv-input"
             >
               <option value="DIRECT">DIRECT</option>
               <option value="GROUP">GROUP</option>
@@ -161,10 +165,10 @@ export const EmployeeMessagesPage: React.FC = () => {
                         selected ? prev.filter((id) => id !== emp.id) : [...prev, emp.id],
                       )
                     }
-                    className={`rounded-lg border px-3 py-1.5 text-xs cursor-pointer ${
+                    className={`rounded-xl border px-3 py-1.5 text-xs font-medium cursor-pointer ${
                       selected
-                        ? 'border-blue-500 bg-blue-500/20 text-blue-200'
-                        : 'border-slate-700 bg-slate-900 text-slate-300'
+                        ? 'border-[#1D4734] bg-[#1D4734] text-white'
+                        : 'border-[#CFD7CE] bg-[#F7F8F5] text-[#111613] hover:bg-[#E4E8E3]'
                     }`}
                   >
                     {emp.full_name} ({emp.roles[0]})
@@ -202,17 +206,29 @@ export const EmployeeMessagesPage: React.FC = () => {
                   key={c.id}
                   type="button"
                   onClick={() => setActiveConvId(c.id)}
-                  className={`w-full text-left rounded-lg p-3 border transition-colors cursor-pointer ${
+                  className={`w-full text-left rounded-xl p-3.5 border transition-colors cursor-pointer ${
                     c.id === selectedConvId
-                      ? 'border-blue-500/40 bg-blue-600/15'
-                      : 'border-slate-800 bg-slate-950/50 hover:bg-slate-800/50'
+                      ? 'border-[#1D4734] bg-[#1D4734] text-white'
+                      : 'border-[#DCE3DA] bg-[#F7F8F5] text-[#111613] hover:bg-[#E4E8E3]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-white truncate">{c.title}</span>
-                    <Badge tone="slate">{c.conversation_type}</Badge>
+                    <span className="text-sm font-semibold truncate">{c.title}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                        c.id === selectedConvId
+                          ? 'bg-[#E09B6B] text-[#111613]'
+                          : 'bg-white text-[#58635B] border border-[#CFD7CE]'
+                      }`}
+                    >
+                      {c.conversation_type}
+                    </span>
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-400 truncate">
+                  <div
+                    className={`mt-1 text-[11px] truncate ${
+                      c.id === selectedConvId ? 'text-white/75' : 'text-[#58635B]'
+                    }`}
+                  >
                     {c.participant_names.join(', ')}
                   </div>
                 </button>
@@ -233,7 +249,7 @@ export const EmployeeMessagesPage: React.FC = () => {
               </Badge>
             }
           />
-          <div className="flex-1 p-5 space-y-3 overflow-y-auto max-h-[420px]">
+          <div className="flex-1 p-5 space-y-3 overflow-y-auto max-h-[420px] bg-[#FAFBF9]">
             {messagesQuery.isLoading ? (
               <Spinner label="Decrypting messages..." />
             ) : !messagesQuery.data?.length ? (
@@ -247,18 +263,26 @@ export const EmployeeMessagesPage: React.FC = () => {
                 return (
                   <div key={m.id} className={`flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
                     <div
-                      className={`max-w-lg rounded-xl border px-4 py-2.5 text-sm ${
+                      className={`max-w-lg rounded-2xl border px-4 py-3 text-sm ${
                         mine
-                          ? 'border-blue-500/40 bg-blue-600/20 text-slate-100'
-                          : 'border-slate-700 bg-slate-900 text-slate-100'
+                          ? 'border-[#1D4734] bg-[#1D4734] text-white'
+                          : 'border-[#D5DDD3] bg-white text-[#111613]'
                       }`}
                     >
-                      <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-1">
-                        <span className="font-semibold text-slate-200">{m.sender_name}</span>
+                      <div
+                        className={`flex items-center gap-2 text-[11px] mb-1 ${
+                          mine ? 'text-white/75' : 'text-[#58635B]'
+                        }`}
+                      >
+                        <span className="font-semibold">{m.sender_name}</span>
                         <span>· {formatDateTime(m.created_at)}</span>
                       </div>
                       <p className="leading-relaxed">{m.content}</p>
-                      <div className="mt-1.5 text-[10px] font-mono text-slate-500">
+                      <div
+                        className={`mt-1.5 text-[10px] font-mono ${
+                          mine ? 'text-[#E09B6B]' : 'text-[#58635B]'
+                        }`}
+                      >
                         {m.encryption_mode} · Read by {m.read_by.length}
                       </div>
                     </div>
@@ -274,14 +298,14 @@ export const EmployeeMessagesPage: React.FC = () => {
                 e.preventDefault();
                 if (messageText.trim()) sendMutation.mutate();
               }}
-              className="border-t border-slate-800 p-4 flex gap-2"
+              className="border-t border-[#E5EAE3] bg-white p-4 flex gap-2 rounded-b-2xl"
             >
               <input
                 type="text"
                 value={messageText}
                 onChange={(e) => setMessageText(e.target.value)}
                 placeholder="Write an internal operational message..."
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-sm text-white"
+                className="qv-input flex-1"
               />
               <Button type="submit" loading={sendMutation.isPending}>
                 <Send className="h-4 w-4" />

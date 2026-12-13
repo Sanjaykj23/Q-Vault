@@ -101,10 +101,10 @@ export const AttackSimulatorPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">
+        <h1 className="font-display text-2xl font-bold text-[#111613]">
           Isolated Attack Simulator &amp; HNDL Packet Capture Lab
         </h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <p className="text-xs text-[#58635B] mt-1">
           Educational cryptographic demonstration using synthetic payloads and isolated simulation sessions.
         </p>
       </div>
@@ -130,7 +130,7 @@ export const AttackSimulatorPage: React.FC = () => {
               onChange={(e) =>
                 setProfile(e.target.value as 'PQC_ML_KEM_768' | 'LEGACY_RSA_2048_COMPARISON')
               }
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="qv-input w-auto py-2 text-xs font-medium"
             >
               <option value="PQC_ML_KEM_768">PQC Profile: ML-KEM-768 + ML-DSA-65 + AES-256-GCM</option>
               <option value="LEGACY_RSA_2048_COMPARISON">
@@ -168,7 +168,7 @@ export const AttackSimulatorPage: React.FC = () => {
               loading={mitmMutation.isPending}
               onClick={() => mitmMutation.mutate()}
             >
-              <ShieldAlert className="h-4 w-4 text-amber-400" />
+              <ShieldAlert className="h-4 w-4 text-[#B45309]" />
               SIMULATE MITM KEY SUBSTITUTION
             </Button>
           </div>
@@ -201,21 +201,23 @@ export const AttackSimulatorPage: React.FC = () => {
                   key={pkt.capture_id}
                   type="button"
                   onClick={() => setSelectedCaptureId(pkt.capture_id)}
-                  className={`w-full text-left rounded-lg border p-3 transition-colors cursor-pointer ${
+                  className={`w-full text-left rounded-xl border p-3 transition-colors cursor-pointer ${
                     pkt.capture_id === activeCaptureId
-                      ? 'border-blue-500/40 bg-blue-600/15'
-                      : 'border-slate-800 bg-slate-950/60 hover:bg-slate-800/50'
+                      ? 'border-[#1D4734] bg-[#1D4734] text-white'
+                      : 'border-[#DCE3DA] bg-[#F7F8F5] text-[#111613] hover:bg-[#E4E8E3]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-white">
-                      {pkt.capture_id}
-                    </span>
+                    <span className="font-mono text-xs font-semibold">{pkt.capture_id}</span>
                     <Badge tone={pkt.kem_algorithm.includes('RSA') ? 'rose' : 'emerald'}>
                       {pkt.kem_algorithm.includes('RSA') ? 'LEGACY' : 'ML-KEM-768'}
                     </Badge>
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1">
+                  <div
+                    className={`text-[11px] mt-1 ${
+                      pkt.capture_id === activeCaptureId ? 'text-white/75' : 'text-[#58635B]'
+                    }`}
+                  >
                     {pkt.ciphertext_size_bytes} bytes · Replays: {pkt.replayed_count}
                   </div>
                 </button>
@@ -228,7 +230,7 @@ export const AttackSimulatorPage: React.FC = () => {
           <CardHeader
             title="Intercepted Packet Inspector"
             subtitle="Harvest Now, Decrypt Later (HNDL) synthetic capture view"
-            action={<FileLock2 className="h-4 w-4 text-blue-400" />}
+            action={<FileLock2 className="h-4 w-4 text-[#1D4734]" />}
           />
           <div className="p-5">
             {!activePacket ? (
@@ -241,47 +243,51 @@ export const AttackSimulatorPage: React.FC = () => {
                 <AlertBanner tone="info" message={activePacket.security_notice} />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-                    <div className="text-slate-400">Sender Label</div>
-                    <div className="font-mono text-white mt-0.5">{activePacket.sender_label}</div>
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <div className="text-[#58635B]">Sender Label</div>
+                    <div className="font-mono font-semibold text-[#111613] mt-0.5">
+                      {activePacket.sender_label}
+                    </div>
                   </div>
-                  <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-                    <div className="text-slate-400">Destination Server</div>
-                    <div className="font-mono text-white mt-0.5">{activePacket.receiver_label}</div>
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <div className="text-[#58635B]">Destination Server</div>
+                    <div className="font-mono font-semibold text-[#111613] mt-0.5">
+                      {activePacket.receiver_label}
+                    </div>
                   </div>
-                  <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-                    <div className="text-slate-400">KEM / Signature / AEAD</div>
-                    <div className="font-mono text-emerald-300 mt-0.5">
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <div className="text-[#58635B]">KEM / Signature / AEAD</div>
+                    <div className="font-mono font-semibold text-[#1D4734] mt-0.5">
                       {activePacket.kem_algorithm} · {activePacket.sig_algorithm} ·{' '}
                       {activePacket.encryption_algorithm}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-slate-950/70 border border-slate-800 p-3">
-                    <div className="text-slate-400">Session ID / Size / Timestamp</div>
-                    <div className="font-mono text-slate-200 mt-0.5">
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <div className="text-[#58635B]">Session ID / Size / Timestamp</div>
+                    <div className="font-mono text-[#111613] mt-0.5">
                       {activePacket.sim_session_id} · {activePacket.ciphertext_size_bytes} B ·{' '}
                       {formatDateTime(activePacket.captured_at)}
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-lg bg-slate-950 border border-slate-800 p-3.5">
+                <div className="rounded-xl bg-[#111613] text-[#E4E8E3] p-4">
                   <div className="flex items-center justify-between text-xs mb-1.5">
-                    <span className="font-semibold text-slate-300">
+                    <span className="font-semibold text-white">
                       Captured AES-256-GCM Ciphertext (Base64 — NOT Plaintext)
                     </span>
                     <Badge tone="amber">{activePacket.interception_status}</Badge>
                   </div>
-                  <pre className="text-[11px] font-mono text-amber-200/90 break-all whitespace-pre-wrap">
+                  <pre className="text-[11px] font-mono text-[#E09B6B] break-all whitespace-pre-wrap">
                     {activePacket.ciphertext_b64}
                   </pre>
                 </div>
 
-                <div className="rounded-lg border border-slate-800 bg-slate-900/70 p-3.5 text-xs">
-                  <div className="font-semibold text-slate-200 mb-1">
+                <div className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-3.5 text-xs">
+                  <div className="font-semibold text-[#111613] mb-1">
                     HNDL Security Assessment ({activePacket.sensitivity_classification})
                   </div>
-                  <p className="text-slate-300 leading-relaxed">{activePacket.hndl_assessment}</p>
+                  <p className="text-[#2F3A33] leading-relaxed">{activePacket.hndl_assessment}</p>
                 </div>
               </div>
             )}

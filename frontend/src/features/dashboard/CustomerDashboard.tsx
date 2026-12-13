@@ -5,12 +5,12 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   FileDown,
+  Landmark,
   Send,
   ShieldCheck,
   Wallet,
 } from 'lucide-react';
 import { apiClient } from '../../services/api';
-import { useAuth } from '../../context/AuthContext';
 import type {
   AccountSummaryDashboard,
   LoginActivityItem,
@@ -25,6 +25,7 @@ import {
   CardHeader,
   EmptyState,
   Spinner,
+  StatTile,
 } from '../../components/ui/primitives';
 import {
   extractApiErrorMessage,
@@ -34,7 +35,6 @@ import {
 } from '../../utils/format';
 
 export const CustomerDashboard: React.FC = () => {
-  const { user } = useAuth();
   const queryClient = useQueryClient();
 
   const [receiverNumber, setReceiverNumber] = useState('');
@@ -122,15 +122,15 @@ export const CustomerDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Greeting & Security Status */}
+      {/* Section Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Welcome back, {user?.full_name}</h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Authoritative double-entry INR ledger · All balances synchronized with PostgreSQL
+          <h1 className="font-display text-2xl font-bold text-[#111613]">Analytics Overview</h1>
+          <p className="text-xs text-[#58635B] mt-0.5">
+            Authoritative double-entry INR ledger synchronized with PostgreSQL
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Badge tone="emerald">
             <ShieldCheck className="h-3.5 w-3.5" />
             PQC Server Protection Active
@@ -148,57 +148,40 @@ export const CustomerDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Top KPI Cards */}
+      {/* Rentify-Style 4-Tone Pastel Editorial KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Total Balance</span>
-            <Wallet className="h-4 w-4 text-blue-400" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-white">
-            {formatINRFromPaise(summary?.total_balance_paise ?? 0)}
-          </div>
-          <div className="mt-2 text-xs text-slate-400">
-            Across {summary?.accounts.length ?? 0} active account(s)
-          </div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Primary Savings</span>
-            <Badge tone={primarySavings?.status === 'ACTIVE' ? 'emerald' : 'amber'}>
-              {primarySavings?.status ?? 'NONE'}
-            </Badge>
-          </div>
-          <div className="mt-2 text-xl font-bold text-white">
-            {formatINRFromPaise(primarySavings?.balance_paise ?? 0)}
-          </div>
-          <div className="mt-2 text-xs font-mono text-slate-400">
-            {primarySavings?.masked_account_number ?? '—'}
-          </div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Sent This Month</span>
-            <ArrowUpRight className="h-4 w-4 text-rose-400" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-rose-300">
-            {formatINRFromPaise(summary?.sent_this_month_paise ?? 0)}
-          </div>
-          <div className="mt-2 text-xs text-slate-400">Verified DEBIT postings</div>
-        </Card>
-
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-slate-400">
-            <span>Received This Month</span>
-            <ArrowDownLeft className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-emerald-300">
-            {formatINRFromPaise(summary?.received_this_month_paise ?? 0)}
-          </div>
-          <div className="mt-2 text-xs text-slate-400">Verified CREDIT postings</div>
-        </Card>
+        <StatTile
+          tone="sand"
+          tag={`${summary?.accounts.length ?? 0} Account(s)`}
+          label="Total Balance"
+          value={formatINRFromPaise(summary?.total_balance_paise ?? 0)}
+          sublabel="Net PostgreSQL ledger balance"
+          icon={<Wallet className="h-4 w-4" />}
+        />
+        <StatTile
+          tone="rose"
+          tag={primarySavings?.status ?? 'NONE'}
+          label="Primary Savings"
+          value={formatINRFromPaise(primarySavings?.balance_paise ?? 0)}
+          sublabel={primarySavings?.masked_account_number ?? '—'}
+          icon={<Landmark className="h-4 w-4" />}
+        />
+        <StatTile
+          tone="copper"
+          tag="DEBIT"
+          label="Sent This Month"
+          value={formatINRFromPaise(summary?.sent_this_month_paise ?? 0)}
+          sublabel="Verified outgoing transfers"
+          icon={<ArrowUpRight className="h-4 w-4" />}
+        />
+        <StatTile
+          tone="teal"
+          tag="CREDIT"
+          label="Received This Month"
+          value={formatINRFromPaise(summary?.received_this_month_paise ?? 0)}
+          sublabel="Verified incoming credits"
+          icon={<ArrowDownLeft className="h-4 w-4" />}
+        />
       </div>
 
       {/* Main Grid: Recent Transactions + Quick Transfer */}
@@ -208,7 +191,7 @@ export const CustomerDashboard: React.FC = () => {
             title="Recent Transactions"
             subtitle="Latest immutable ledger entries"
             action={
-              <Link to="/transactions" className="text-xs font-medium text-blue-400 hover:text-blue-300">
+              <Link to="/transactions" className="text-xs font-semibold text-[#1D4734] hover:underline">
                 View all
               </Link>
             }
@@ -222,32 +205,32 @@ export const CustomerDashboard: React.FC = () => {
                 description="Initiate a transfer or receive funds to see your double-entry ledger entries here."
               />
             ) : (
-              <div className="divide-y divide-slate-800/80">
+              <div className="divide-y divide-[#E9EEE7]">
                 {txQuery.data.items.map((tx) => (
-                  <div key={tx.id} className="py-3 flex items-center justify-between gap-4">
+                  <div key={tx.id} className="py-3.5 flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-slate-100 truncate">
+                        <span className="text-sm font-semibold text-[#111613] truncate">
                           {tx.description || tx.transaction_type}
                         </span>
                         <Badge tone={tx.direction === 'CREDIT' ? 'emerald' : 'slate'}>
                           {tx.direction}
                         </Badge>
                       </div>
-                      <div className="mt-0.5 text-xs text-slate-400">
+                      <div className="mt-0.5 text-xs text-[#58635B]">
                         <span className="font-mono">{tx.reference_id}</span> · {formatDateTime(tx.created_at)}
                       </div>
                     </div>
                     <div className="text-right shrink-0">
                       <div
-                        className={`text-sm font-semibold ${
-                          tx.direction === 'CREDIT' ? 'text-emerald-400' : 'text-slate-100'
+                        className={`font-display text-sm font-semibold ${
+                          tx.direction === 'CREDIT' ? 'text-[#1D4734]' : 'text-[#111613]'
                         }`}
                       >
                         {tx.direction === 'CREDIT' ? '+' : '-'}
                         {formatINRFromPaise(tx.amount_paise)}
                       </div>
-                      <div className="text-[11px] text-slate-500">{tx.status}</div>
+                      <div className="text-[11px] text-[#6E7A71]">{tx.status}</div>
                     </div>
                   </div>
                 ))}
@@ -276,18 +259,20 @@ export const CustomerDashboard: React.FC = () => {
               className="space-y-3"
             >
               <div>
-                <label className="block text-xs text-slate-300 mb-1">Recipient Account Number</label>
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1">
+                  Recipient Account Number
+                </label>
                 <input
                   type="text"
                   required
                   value={receiverNumber}
                   onChange={(e) => setReceiverNumber(e.target.value)}
                   placeholder="4096XXXXXXXXXX"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="qv-input font-mono"
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-300 mb-1">Amount (INR)</label>
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1">Amount (INR)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -296,16 +281,16 @@ export const CustomerDashboard: React.FC = () => {
                   value={amountInr}
                   onChange={(e) => setAmountInr(e.target.value)}
                   placeholder="500.00"
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                  className="qv-input"
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-300 mb-1">Description</label>
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1">Description</label>
                 <input
                   type="text"
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none"
+                  className="qv-input"
                 />
               </div>
               <Button type="submit" loading={quickTransferMutation.isPending} className="w-full">
@@ -313,9 +298,9 @@ export const CustomerDashboard: React.FC = () => {
                 Send INR Now
               </Button>
             </form>
-            <div className="text-[11px] text-slate-400">
+            <div className="text-[11px] text-[#58635B]">
               Need beneficiary selection or confirmation review?{' '}
-              <Link to="/transfers" className="text-blue-400 hover:underline">
+              <Link to="/transfers" className="font-semibold text-[#1D4734] hover:underline">
                 Open full transfer desk
               </Link>
               .
@@ -330,7 +315,7 @@ export const CustomerDashboard: React.FC = () => {
           title="Recent Login Activity"
           subtitle="Server-side PQC-hardened session audit"
           action={
-            <Link to="/security" className="text-xs font-medium text-blue-400 hover:text-blue-300">
+            <Link to="/security" className="text-xs font-semibold text-[#1D4734] hover:underline">
               Manage active sessions
             </Link>
           }
@@ -339,17 +324,17 @@ export const CustomerDashboard: React.FC = () => {
           {loginActivityQuery.isLoading ? (
             <Spinner label="Loading login audit..." />
           ) : !loginActivityQuery.data?.length ? (
-            <div className="text-xs text-slate-400">No recent authentication events recorded.</div>
+            <div className="text-xs text-[#58635B]">No recent authentication events recorded.</div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {loginActivityQuery.data.slice(0, 6).map((evt, idx) => (
                 <div
                   key={`${evt.timestamp}-${idx}`}
-                  className="rounded-lg border border-slate-800 bg-slate-950/60 p-3 flex items-center justify-between"
+                  className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-3.5 flex items-center justify-between"
                 >
                   <div>
-                    <div className="text-xs font-semibold text-slate-200">{evt.action}</div>
-                    <div className="text-[11px] text-slate-400 mt-0.5">
+                    <div className="text-xs font-semibold text-[#111613]">{evt.action}</div>
+                    <div className="text-[11px] text-[#58635B] mt-0.5">
                       IP: {evt.ip_address} · {formatDateTime(evt.timestamp)}
                     </div>
                   </div>

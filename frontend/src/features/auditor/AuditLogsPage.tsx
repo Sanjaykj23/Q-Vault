@@ -22,8 +22,10 @@ export const AuditLogsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Tamper-Evident Audit Trail</h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <h1 className="font-display text-2xl font-bold text-[#111613]">
+          Tamper-Evident Audit Trail
+        </h1>
+        <p className="text-xs text-[#58635B] mt-1">
           Append-only SHA-256 hash-chained records with secret redaction.
         </p>
       </div>
@@ -42,37 +44,37 @@ export const AuditLogsPage: React.FC = () => {
         <CardHeader
           title="Audit Log Entries"
           action={
-            <div className="flex items-center gap-2 text-xs text-slate-300">
+            <div className="flex items-center gap-2 text-xs text-[#2F3A33]">
               {data.chain_verification.valid ? (
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-[#1D4734]" />
               ) : (
-                <ShieldAlert className="h-4 w-4 text-rose-400" />
+                <ShieldAlert className="h-4 w-4 text-[#B91C1C]" />
               )}
-              <FileText className="h-4 w-4 text-slate-400" />
+              <FileText className="h-4 w-4 text-[#58635B]" />
             </div>
           }
         />
         <div className="p-5 overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-slate-800 text-slate-400 uppercase">
+            <thead className="border-b border-[#E5EAE3] text-[#58635B] uppercase">
               <tr>
-                <th className="py-2 pr-3">Seq</th>
-                <th className="py-2 pr-3">Timestamp</th>
-                <th className="py-2 pr-3">Action</th>
-                <th className="py-2 pr-3">Resource</th>
-                <th className="py-2 pr-3">Outcome</th>
-                <th className="py-2">Entry Hash (SHA-256)</th>
+                <th className="py-2.5 pr-3">Seq</th>
+                <th className="py-2.5 pr-3">Timestamp</th>
+                <th className="py-2.5 pr-3">Action</th>
+                <th className="py-2.5 pr-3">Resource</th>
+                <th className="py-2.5 pr-3">Outcome</th>
+                <th className="py-2.5">Entry Hash (SHA-256)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70">
+            <tbody className="divide-y divide-[#EEF2ED]">
               {data.items.map((row) => (
-                <tr key={row.id}>
-                  <td className="py-2.5 pr-3 font-mono text-slate-400">#{row.sequence_number}</td>
-                  <td className="py-2.5 pr-3 text-slate-300 whitespace-nowrap">
+                <tr key={row.id} className="hover:bg-[#F7F8F5]">
+                  <td className="py-2.5 pr-3 font-mono text-[#58635B]">#{row.sequence_number}</td>
+                  <td className="py-2.5 pr-3 text-[#58635B] whitespace-nowrap">
                     {formatDateTime(row.timestamp)}
                   </td>
-                  <td className="py-2.5 pr-3 font-mono text-white">{row.action}</td>
-                  <td className="py-2.5 pr-3 text-slate-300">
+                  <td className="py-2.5 pr-3 font-mono font-medium text-[#111613]">{row.action}</td>
+                  <td className="py-2.5 pr-3 text-[#2F3A33]">
                     {row.resource_type} {row.resource_id ? `(${row.resource_id.slice(0, 8)}…)` : ''}
                   </td>
                   <td className="py-2.5 pr-3">
@@ -80,7 +82,7 @@ export const AuditLogsPage: React.FC = () => {
                       {row.outcome}
                     </Badge>
                   </td>
-                  <td className="py-2.5 font-mono text-slate-400">
+                  <td className="py-2.5 font-mono text-[#58635B]">
                     {row.entry_hash.slice(0, 18)}…
                   </td>
                 </tr>
@@ -88,7 +90,7 @@ export const AuditLogsPage: React.FC = () => {
             </tbody>
           </table>
 
-          <div className="mt-4 flex items-center justify-between text-xs text-slate-400">
+          <div className="mt-4 flex items-center justify-between text-xs text-[#58635B]">
             <span>
               Page {data.page} · Total {data.total} audit records
             </span>

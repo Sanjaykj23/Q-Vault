@@ -41,8 +41,8 @@ export const StatementsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Account Statements</h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <h1 className="font-display text-2xl font-bold text-[#111613]">Account Statements</h1>
+          <p className="text-xs text-[#58635B] mt-1">
             Generated directly from authoritative double-entry ledger records.
           </p>
         </div>
@@ -51,7 +51,7 @@ export const StatementsPage: React.FC = () => {
           <select
             value={activeAccountId}
             onChange={(e) => setSelectedAccountId(e.target.value)}
-            className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+            className="qv-input w-auto py-2 text-xs font-medium"
           >
             {accountsQuery.data?.map((a) => (
               <option key={a.id} value={a.id}>
@@ -81,29 +81,31 @@ export const StatementsPage: React.FC = () => {
             />
             <div className="p-5 overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-800 text-slate-400 uppercase">
+                <thead className="border-b border-[#E5EAE3] text-[#58635B] uppercase">
                   <tr>
-                    <th className="py-2 pr-3">Date</th>
-                    <th className="py-2 pr-3">Reference</th>
-                    <th className="py-2 pr-3">Description</th>
-                    <th className="py-2 pr-3 text-right">Debit</th>
-                    <th className="py-2 pr-3 text-right">Credit</th>
-                    <th className="py-2 text-right">Running Balance</th>
+                    <th className="py-2.5 pr-3">Date</th>
+                    <th className="py-2.5 pr-3">Reference</th>
+                    <th className="py-2.5 pr-3">Description</th>
+                    <th className="py-2.5 pr-3 text-right">Debit</th>
+                    <th className="py-2.5 pr-3 text-right">Credit</th>
+                    <th className="py-2.5 text-right">Running Balance</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/70">
+                <tbody className="divide-y divide-[#EEF2ED]">
                   {statementQuery.data.items.map((row, idx) => (
-                    <tr key={`${row.reference_id}-${idx}`}>
-                      <td className="py-2.5 pr-3 text-slate-300">{formatDateTime(row.date)}</td>
-                      <td className="py-2.5 pr-3 font-mono text-slate-200">{row.reference_id}</td>
-                      <td className="py-2.5 pr-3 text-slate-200">{row.description}</td>
-                      <td className="py-2.5 pr-3 text-right text-rose-300">
+                    <tr key={`${row.reference_id}-${idx}`} className="hover:bg-[#F7F8F5]">
+                      <td className="py-2.5 pr-3 text-[#58635B]">{formatDateTime(row.date)}</td>
+                      <td className="py-2.5 pr-3 font-mono font-medium text-[#111613]">
+                        {row.reference_id}
+                      </td>
+                      <td className="py-2.5 pr-3 text-[#111613]">{row.description}</td>
+                      <td className="py-2.5 pr-3 text-right text-[#B91C1C]">
                         {row.debit_paise ? formatINRFromPaise(row.debit_paise) : '—'}
                       </td>
-                      <td className="py-2.5 pr-3 text-right text-emerald-300">
+                      <td className="py-2.5 pr-3 text-right text-[#1D4734]">
                         {row.credit_paise ? formatINRFromPaise(row.credit_paise) : '—'}
                       </td>
-                      <td className="py-2.5 text-right font-semibold text-white">
+                      <td className="py-2.5 text-right font-display font-semibold text-[#111613]">
                         {formatINRFromPaise(row.running_balance_paise)}
                       </td>
                     </tr>

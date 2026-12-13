@@ -37,7 +37,7 @@ const ProtectedRoute: React.FC<{
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+      <div className="min-h-screen bg-[#E4E8E3] flex items-center justify-center">
         <Spinner label="Verifying authenticated session..." />
       </div>
     );

@@ -25,7 +25,16 @@ import {
   YAxis,
 } from 'recharts';
 import { cryptoService } from '../../services/crypto';
-import { AlertBanner, Badge, Button, Card, CardHeader, EmptyState, Spinner } from '../../components/ui/primitives';
+import {
+  AlertBanner,
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  EmptyState,
+  Spinner,
+  StatTile,
+} from '../../components/ui/primitives';
 import { extractApiErrorMessage } from '../../utils/format';
 import type { QKDLinkState, QKDTrafficPriority } from '../../types';
 
@@ -88,17 +97,17 @@ export const QKDHybridLabPage: React.FC = () => {
       {
         metric: 'Observed QBER',
         percent: Number(bb84Data.qber_percent.toFixed(2)),
-        fill: bb84Data.failover_decision.accept_qkd ? '#10b981' : '#ef4444',
+        fill: bb84Data.failover_decision.accept_qkd ? '#1D4734' : '#B91C1C',
       },
       {
         metric: '95% CI Upper',
         percent: Number((bb84Data.qber_ci95_upper_percent ?? bb84Data.qber_percent).toFixed(2)),
-        fill: bb84Data.failover_decision.accept_qkd ? '#3b82f6' : '#f97316',
+        fill: bb84Data.failover_decision.accept_qkd ? '#849FA8' : '#E09B6B',
       },
       {
         metric: 'Threshold',
         percent: qberThreshold,
-        fill: '#eab308',
+        fill: '#D4A017',
       },
     ];
   }, [bb84Data, qberThreshold]);
@@ -114,11 +123,14 @@ export const QKDHybridLabPage: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <Radio className="h-5 w-5 text-cyan-400" />
-            <h1 className="text-2xl font-bold text-white">Phase 2 QKD &amp; Hybrid KMS Lab</h1>
+            <Radio className="h-5 w-5 text-[#1D4734]" />
+            <h1 className="font-display text-2xl font-bold text-[#111613]">
+              Phase 2 QKD &amp; Hybrid KMS Lab
+            </h1>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Integrated Phase 2 BB84 quantum channel simulator, ETSI GS QKD 014 KME trace runner, QBER failover monitor, and ML-KEM-768 + HKDF-SHA256 Hybrid Key Manager.
+          <p className="text-xs text-[#58635B] mt-1">
+            Integrated Phase 2 BB84 quantum channel simulator, ETSI GS QKD 014 KME trace runner,
+            QBER failover monitor, and ML-KEM-768 + HKDF-SHA256 Hybrid Key Manager.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -141,36 +153,39 @@ export const QKDHybridLabPage: React.FC = () => {
             message={status.honesty_disclosure}
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <Card className="p-5">
-              <p className="text-xs uppercase tracking-wider text-slate-400">Hardware KME Provider</p>
-              <p className="text-lg font-semibold text-white mt-1">
-                {status.hardware_kme_configured ? 'Active (mTLS)' : 'Not Configured'}
-              </p>
-              <p className="text-xs text-slate-400 mt-1">{status.provider_name}</p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs uppercase tracking-wider text-slate-400">Failover QBER Threshold</p>
-              <p className="text-lg font-semibold text-emerald-400 mt-1">
-                {status.default_qber_threshold_percent}% (95% CI Upper)
-              </p>
-              <p className="text-xs text-slate-400 mt-1">Shor-Preskill BB84 bound check</p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs uppercase tracking-wider text-slate-400">Critical Pool Reserve</p>
-              <p className="text-lg font-semibold text-white mt-1">{status.critical_key_reserve} Keys</p>
-              <p className="text-xs text-slate-400 mt-1">Protected for CRITICAL traffic only</p>
-            </Card>
-            <Card className="p-5">
-              <p className="text-xs uppercase tracking-wider text-slate-400">Priority Policy Tiers</p>
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {status.supported_priorities.map((p) => (
-                  <Badge key={p} tone={p === 'CRITICAL' ? 'amber' : p === 'HIGH' ? 'blue' : 'slate'}>
-                    {p}
-                  </Badge>
-                ))}
-              </div>
-            </Card>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatTile
+              tone="sand"
+              tag={status.hardware_kme_configured ? 'mTLS LIVE' : 'PLACEHOLDER'}
+              label="Hardware KME Provider"
+              value={status.hardware_kme_configured ? 'Active (mTLS)' : 'Not Configured'}
+              sublabel={status.provider_name}
+              icon={<Server className="h-4 w-4" />}
+            />
+            <StatTile
+              tone="teal"
+              tag="SHOR-PRESKILL"
+              label="Failover QBER Threshold"
+              value={`${status.default_qber_threshold_percent}%`}
+              sublabel="95% Wilson CI upper bound"
+              icon={<Activity className="h-4 w-4" />}
+            />
+            <StatTile
+              tone="rose"
+              tag="RESERVED"
+              label="Critical Pool Reserve"
+              value={`${status.critical_key_reserve} Keys`}
+              sublabel="Protected for CRITICAL traffic"
+              icon={<KeyRound className="h-4 w-4" />}
+            />
+            <StatTile
+              tone="copper"
+              tag="SCHEDULER"
+              label="Priority Policy Tiers"
+              value={status.supported_priorities.join(' · ')}
+              sublabel="Adaptive QKD admission policy"
+              icon={<Zap className="h-4 w-4" />}
+            />
           </div>
         </>
       )}
@@ -226,9 +241,11 @@ export const QKDHybridLabPage: React.FC = () => {
         <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-4">
             <div>
-              <div className="flex justify-between text-xs text-slate-300 mb-1">
+              <div className="flex justify-between text-xs text-[#2F3A33] mb-1">
                 <span>Eve Intercept Probability</span>
-                <span className="font-mono text-white">{(eveProb * 100).toFixed(0)}%</span>
+                <span className="font-mono font-semibold text-[#111613]">
+                  {(eveProb * 100).toFixed(0)}%
+                </span>
               </div>
               <input
                 type="range"
@@ -237,17 +254,19 @@ export const QKDHybridLabPage: React.FC = () => {
                 step={0.05}
                 value={eveProb}
                 onChange={(e) => setEveProb(Number(e.target.value))}
-                className="w-full accent-cyan-500"
+                className="w-full accent-[#1D4734]"
               />
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Full intercept-resend theoretically pushes QBER near 25%, exceeding the 11% threshold.
+              <p className="text-[11px] text-[#58635B] mt-0.5">
+                Full intercept-resend pushes QBER near 25%, exceeding the 11% threshold.
               </p>
             </div>
 
             <div>
-              <div className="flex justify-between text-xs text-slate-300 mb-1">
+              <div className="flex justify-between text-xs text-[#2F3A33] mb-1">
                 <span>Photon Loss Probability</span>
-                <span className="font-mono text-white">{(photonLoss * 100).toFixed(0)}%</span>
+                <span className="font-mono font-semibold text-[#111613]">
+                  {(photonLoss * 100).toFixed(0)}%
+                </span>
               </div>
               <input
                 type="range"
@@ -256,14 +275,16 @@ export const QKDHybridLabPage: React.FC = () => {
                 step={0.02}
                 value={photonLoss}
                 onChange={(e) => setPhotonLoss(Number(e.target.value))}
-                className="w-full accent-blue-500"
+                className="w-full accent-[#849FA8]"
               />
             </div>
 
             <div>
-              <div className="flex justify-between text-xs text-slate-300 mb-1">
+              <div className="flex justify-between text-xs text-[#2F3A33] mb-1">
                 <span>Channel Depolarization Noise</span>
-                <span className="font-mono text-white">{(bitFlip * 100).toFixed(1)}%</span>
+                <span className="font-mono font-semibold text-[#111613]">
+                  {(bitFlip * 100).toFixed(1)}%
+                </span>
               </div>
               <input
                 type="range"
@@ -272,13 +293,13 @@ export const QKDHybridLabPage: React.FC = () => {
                 step={0.01}
                 value={bitFlip}
                 onChange={(e) => setBitFlip(Number(e.target.value))}
-                className="w-full accent-amber-500"
+                className="w-full accent-[#E09B6B]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Photonic Rounds</label>
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1">Photonic Rounds</label>
                 <input
                   type="number"
                   min={256}
@@ -286,11 +307,11 @@ export const QKDHybridLabPage: React.FC = () => {
                   step={500}
                   value={rounds}
                   onChange={(e) => setRounds(Math.min(50000, Math.max(256, Number(e.target.value) || 256)))}
-                  className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm text-white"
+                  className="qv-input py-1.5 text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">QBER Limit (%)</label>
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1">QBER Limit (%)</label>
                 <input
                   type="number"
                   min={1}
@@ -298,27 +319,27 @@ export const QKDHybridLabPage: React.FC = () => {
                   step={0.5}
                   value={qberThreshold}
                   onChange={(e) => setQberThreshold(Math.min(25, Math.max(1, Number(e.target.value) || 11)))}
-                  className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm text-white"
+                  className="qv-input py-1.5 text-sm"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-2">
-              <div>
-                <div className="flex justify-between text-xs text-slate-300 mb-1">
-                  <span>Sifted Disclosure Sample</span>
-                  <span className="font-mono text-white">{(testFraction * 100).toFixed(0)}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0.05}
-                  max={0.5}
-                  step={0.05}
-                  value={testFraction}
-                  onChange={(e) => setTestFraction(Number(e.target.value))}
-                  className="w-full accent-slate-400"
-                />
+            <div>
+              <div className="flex justify-between text-xs text-[#2F3A33] mb-1">
+                <span>Sifted Disclosure Sample</span>
+                <span className="font-mono font-semibold text-[#111613]">
+                  {(testFraction * 100).toFixed(0)}%
+                </span>
               </div>
+              <input
+                type="range"
+                min={0.05}
+                max={0.5}
+                step={0.05}
+                value={testFraction}
+                onChange={(e) => setTestFraction(Number(e.target.value))}
+                className="w-full accent-[#58635B]"
+              />
             </div>
 
             <Button
@@ -358,31 +379,31 @@ export const QKDHybridLabPage: React.FC = () => {
                 />
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="rounded-lg bg-slate-900/70 border border-slate-800 p-3">
-                    <p className="text-[11px] text-slate-400">Photons Received</p>
-                    <p className="text-base font-semibold text-white">
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <p className="text-[11px] text-[#58635B]">Photons Received</p>
+                    <p className="font-display text-base font-semibold text-[#111613]">
                       {bb84Data.photons_received.toLocaleString()} / {bb84Data.rounds_requested.toLocaleString()}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-900/70 border border-slate-800 p-3">
-                    <p className="text-[11px] text-slate-400">Sifted / Disclosed</p>
-                    <p className="text-base font-semibold text-white">
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <p className="text-[11px] text-[#58635B]">Sifted / Disclosed</p>
+                    <p className="font-display text-base font-semibold text-[#111613]">
                       {bb84Data.sifted_bits.toLocaleString()} / {bb84Data.disclosed_test_bits.toLocaleString()}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-900/70 border border-slate-800 p-3">
-                    <p className="text-[11px] text-slate-400">Observed QBER</p>
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <p className="text-[11px] text-[#58635B]">Observed QBER</p>
                     <p
-                      className={`text-base font-semibold ${
-                        bb84Data.failover_decision.accept_qkd ? 'text-emerald-400' : 'text-red-400'
+                      className={`font-display text-base font-semibold ${
+                        bb84Data.failover_decision.accept_qkd ? 'text-[#1D4734]' : 'text-[#B91C1C]'
                       }`}
                     >
                       {bb84Data.qber_percent !== null ? `${bb84Data.qber_percent.toFixed(2)}%` : 'Insufficient'}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-900/70 border border-slate-800 p-3">
-                    <p className="text-[11px] text-slate-400">95% Wilson CI</p>
-                    <p className="text-base font-semibold text-cyan-300">
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <p className="text-[11px] text-[#58635B]">95% Wilson CI</p>
+                    <p className="font-display text-base font-semibold text-[#111613]">
                       {bb84Data.qber_ci95_lower_percent !== null && bb84Data.qber_ci95_upper_percent !== null
                         ? `${bb84Data.qber_ci95_lower_percent.toFixed(2)}% – ${bb84Data.qber_ci95_upper_percent.toFixed(2)}%`
                         : 'N/A'}
@@ -391,21 +412,21 @@ export const QKDHybridLabPage: React.FC = () => {
                 </div>
 
                 {qberChartData.length > 0 && (
-                  <div className="h-52 w-full rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+                  <div className="h-52 w-full rounded-xl bg-[#FAFBF9] border border-[#DCE3DA] p-3">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={qberChartData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                        <XAxis dataKey="metric" stroke="#94a3b8" fontSize={12} />
-                        <YAxis stroke="#94a3b8" fontSize={12} unit="%" domain={[0, 35]} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8E0" />
+                        <XAxis dataKey="metric" stroke="#58635B" fontSize={12} />
+                        <YAxis stroke="#58635B" fontSize={12} unit="%" domain={[0, 35]} />
                         <Tooltip
                           contentStyle={{
-                            backgroundColor: '#0f172a',
-                            borderColor: '#334155',
-                            borderRadius: '0.5rem',
-                            color: '#f8fafc',
+                            backgroundColor: '#FFFFFF',
+                            borderColor: '#CFD7CE',
+                            borderRadius: '0.75rem',
+                            color: '#111613',
                           }}
                         />
-                        <ReferenceLine y={qberThreshold} stroke="#f59e0b" strokeDasharray="4 4" />
+                        <ReferenceLine y={qberThreshold} stroke="#B45309" strokeDasharray="4 4" />
                         <Bar dataKey="percent" radius={[6, 6, 0, 0]}>
                           {qberChartData.map((entry) => (
                             <Cell key={entry.metric} fill={entry.fill} />
@@ -416,10 +437,11 @@ export const QKDHybridLabPage: React.FC = () => {
                   </div>
                 )}
 
-                <p className="text-[11px] text-slate-400 flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5 text-slate-500" />
+                <p className="text-[11px] text-[#58635B] flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5 text-[#1D4734]" />
                   <span>
-                    {bb84Data.telemetry_notice} · Recorded security event <span className="font-mono">{bb84Data.event_id}</span>
+                    {bb84Data.telemetry_notice} · Recorded security event{' '}
+                    <span className="font-mono text-[#111613]">{bb84Data.event_id}</span>
                   </span>
                 </p>
               </div>
@@ -438,24 +460,32 @@ export const QKDHybridLabPage: React.FC = () => {
         <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">Traffic Priority Tier</label>
+              <label className="block text-xs font-medium text-[#2F3A33] mb-1.5">
+                Traffic Priority Tier
+              </label>
               <div className="space-y-2">
                 {PRIORITY_OPTIONS.map((opt) => (
                   <button
                     key={opt.value}
                     type="button"
                     onClick={() => setPriority(opt.value)}
-                    className={`w-full text-left rounded-lg border px-3 py-2 transition ${
+                    className={`w-full text-left rounded-xl border px-3.5 py-2.5 transition cursor-pointer ${
                       priority === opt.value
-                        ? 'border-blue-500 bg-blue-500/10 text-white'
-                        : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700'
+                        ? 'border-[#1D4734] bg-[#1D4734] text-white'
+                        : 'border-[#DCE3DA] bg-[#F7F8F5] text-[#111613] hover:bg-[#E4E8E3]'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold">{opt.label}</span>
-                      {priority === opt.value && <Badge tone="blue">Selected</Badge>}
+                      {priority === opt.value && <Badge tone="amber">Selected</Badge>}
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-0.5">{opt.hint}</p>
+                    <p
+                      className={`text-[11px] mt-0.5 ${
+                        priority === opt.value ? 'text-white/75' : 'text-[#58635B]'
+                      }`}
+                    >
+                      {opt.hint}
+                    </p>
                   </button>
                 ))}
               </div>
@@ -463,11 +493,13 @@ export const QKDHybridLabPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-slate-400 mb-1">Quantum Link State</label>
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1">
+                  Quantum Link State
+                </label>
                 <select
                   value={linkState}
                   onChange={(e) => setLinkState(e.target.value as QKDLinkState)}
-                  className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white"
+                  className="qv-input py-2 text-sm"
                 >
                   {LINK_STATES.map((s) => (
                     <option key={s} value={s}>
@@ -477,22 +509,26 @@ export const QKDHybridLabPage: React.FC = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1">KME Key Pool (keys)</label>
+                <label className="block text-xs font-medium text-[#2F3A33] mb-1">
+                  KME Key Pool (keys)
+                </label>
                 <input
                   type="number"
                   min={0}
                   max={20}
                   value={kmePoolKeys}
                   onChange={(e) => setKmePoolKeys(Math.min(20, Math.max(0, Number(e.target.value) || 0)))}
-                  className="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white"
+                  className="qv-input py-2 text-sm"
                 />
               </div>
             </div>
 
             <div>
-              <div className="flex justify-between text-xs text-slate-300 mb-1">
+              <div className="flex justify-between text-xs text-[#2F3A33] mb-1">
                 <span>Handshake Eve Probability</span>
-                <span className="font-mono text-white">{(hybridEveProb * 100).toFixed(0)}%</span>
+                <span className="font-mono font-semibold text-[#111613]">
+                  {(hybridEveProb * 100).toFixed(0)}%
+                </span>
               </div>
               <input
                 type="range"
@@ -501,7 +537,7 @@ export const QKDHybridLabPage: React.FC = () => {
                 step={0.1}
                 value={hybridEveProb}
                 onChange={(e) => setHybridEveProb(Number(e.target.value))}
-                className="w-full accent-purple-500"
+                className="w-full accent-[#1D4734]"
               />
             </div>
 
@@ -537,24 +573,26 @@ export const QKDHybridLabPage: React.FC = () => {
               />
             ) : (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-slate-900/80 border border-slate-800 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-4">
                   <div className="flex items-center gap-3">
                     {hybridData.mode === 'HYBRID_QKD_PQC' ? (
-                      <ShieldCheck className="h-6 w-6 text-emerald-400" />
+                      <ShieldCheck className="h-6 w-6 text-[#1D4734]" />
                     ) : (
-                      <AlertTriangle className="h-6 w-6 text-amber-400" />
+                      <AlertTriangle className="h-6 w-6 text-[#B45309]" />
                     )}
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-white">Negotiated Session Mode:</span>
+                        <span className="font-display text-sm font-semibold text-[#111613]">
+                          Negotiated Session Mode:
+                        </span>
                         <Badge tone={modeBadgeTone(hybridData.mode)}>{hybridData.mode}</Badge>
                       </div>
-                      <p className="text-xs text-slate-400 mt-1">{hybridData.reason}</p>
+                      <p className="text-xs text-[#58635B] mt-1">{hybridData.reason}</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] text-slate-400">Peer Agreement</p>
-                    <p className="text-xs font-semibold text-emerald-400 flex items-center justify-end gap-1 mt-0.5">
+                    <p className="text-[11px] text-[#58635B]">Peer Agreement</p>
+                    <p className="text-xs font-semibold text-[#1D4734] flex items-center justify-end gap-1 mt-0.5">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {hybridData.peer_keys_match ? 'Master == Slave HKDF Key' : 'Verification Pending'}
                     </p>
@@ -562,30 +600,34 @@ export const QKDHybridLabPage: React.FC = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-lg bg-slate-900/60 border border-slate-800 p-3">
-                    <p className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <p className="text-[11px] text-[#58635B] flex items-center gap-1">
                       <KeyRound className="h-3 w-3" /> Derived Key ID &amp; Fingerprint
                     </p>
-                    <p className="text-xs font-mono text-cyan-300 mt-1 break-all">{hybridData.derived_key_id}</p>
-                    <p className="text-[11px] font-mono text-slate-400 mt-0.5 break-all">
+                    <p className="text-xs font-mono font-semibold text-[#1D4734] mt-1 break-all">
+                      {hybridData.derived_key_id}
+                    </p>
+                    <p className="text-[11px] font-mono text-[#58635B] mt-0.5 break-all">
                       SHA-256: {hybridData.derived_key_fingerprint}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-900/60 border border-slate-800 p-3">
-                    <p className="text-[11px] text-slate-400 flex items-center gap-1">
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <p className="text-[11px] text-[#58635B] flex items-center gap-1">
                       <Cpu className="h-3 w-3" /> ML-KEM-768 PQC Session
                     </p>
-                    <p className="text-xs font-mono text-white mt-1 break-all">{hybridData.pqc_session_id}</p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-xs font-mono font-semibold text-[#111613] mt-1 break-all">
+                      {hybridData.pqc_session_id}
+                    </p>
+                    <p className="text-[11px] text-[#58635B] mt-0.5">
                       QBER: {hybridData.qber_percent !== null ? `${hybridData.qber_percent.toFixed(2)}%` : 'N/A'}
                     </p>
                   </div>
-                  <div className="rounded-lg bg-slate-900/60 border border-slate-800 p-3">
-                    <p className="text-[11px] text-slate-400">KME Pool Consumption</p>
-                    <p className="text-base font-semibold text-white mt-1">
+                  <div className="rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] p-3">
+                    <p className="text-[11px] text-[#58635B]">KME Pool Consumption</p>
+                    <p className="font-display text-base font-semibold text-[#111613] mt-1">
                       {hybridData.kme_pool_before} &rarr; {hybridData.kme_pool_after} keys
                     </p>
-                    <p className="text-[11px] text-slate-400 mt-0.5">
+                    <p className="text-[11px] text-[#58635B] mt-0.5">
                       {hybridData.kme_pool_after < hybridData.kme_pool_before
                         ? 'Consumed 1 paired QKD key (burned after use)'
                         : 'Preserved QKD pool (PQC served session)'}
@@ -594,25 +636,25 @@ export const QKDHybridLabPage: React.FC = () => {
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[#58635B] mb-2">
                     ETSI GS QKD 014 &amp; Hybrid Key Derivation Trace
                   </h3>
                   <div className="space-y-2">
                     {hybridData.etsi_kme_trace.map((step, idx) => (
                       <div
                         key={`${step.step}-${idx}`}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F7F8F5] border border-[#DCE3DA] px-3.5 py-2.5 text-xs"
                       >
                         <div className="flex items-center gap-2">
                           <Badge tone={step.status_code >= 200 && step.status_code < 300 ? 'emerald' : 'amber'}>
                             {step.status_code}
                           </Badge>
-                          <span className="font-semibold text-white">{step.step}</span>
-                          <span className="font-mono text-cyan-300">
+                          <span className="font-semibold text-[#111613]">{step.step}</span>
+                          <span className="font-mono text-[#1D4734]">
                             {step.method} {step.path}
                           </span>
                         </div>
-                        <span className="text-slate-400">{step.detail}</span>
+                        <span className="text-[#58635B]">{step.detail}</span>
                       </div>
                     ))}
                   </div>

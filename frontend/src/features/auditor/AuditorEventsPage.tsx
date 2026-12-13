@@ -19,8 +19,8 @@ export const AuditorEventsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white">Security Events Log</h1>
-        <p className="text-xs text-slate-400 mt-1">
+        <h1 className="font-display text-2xl font-bold text-[#111613]">Security Events Log</h1>
+        <p className="text-xs text-[#58635B] mt-1">
           Detailed stream of authentication anomalies, replay/tamper rejections, and simulations.
         </p>
       </div>
@@ -32,7 +32,7 @@ export const AuditorEventsPage: React.FC = () => {
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value)}
-              className="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+              className="qv-input w-auto py-1.5 text-xs"
             >
               <option value="">All Event Types</option>
               <option value="FAILED_AUTHENTICATION">FAILED_AUTHENTICATION</option>
@@ -57,7 +57,7 @@ export const AuditorEventsPage: React.FC = () => {
               {eventsQuery.data.map((ev) => (
                 <div
                   key={ev.id}
-                  className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 flex flex-wrap items-start justify-between gap-3"
+                  className="rounded-xl border border-[#DCE3DA] bg-[#F7F8F5] p-4 flex flex-wrap items-start justify-between gap-3"
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -72,13 +72,15 @@ export const AuditorEventsPage: React.FC = () => {
                       >
                         {ev.severity}
                       </Badge>
-                      <span className="text-sm font-semibold text-white">{ev.title}</span>
+                      <span className="font-display text-sm font-semibold text-[#111613]">
+                        {ev.title}
+                      </span>
                       <Badge tone={ev.is_simulation ? 'amber' : 'emerald'}>
                         {ev.is_simulation ? 'SIMULATION' : 'PRODUCTION_EVENT'}
                       </Badge>
                     </div>
-                    <p className="text-xs text-slate-300">{ev.description}</p>
-                    <div className="text-[11px] font-mono text-slate-500">
+                    <p className="text-xs text-[#2F3A33]">{ev.description}</p>
+                    <div className="text-[11px] font-mono text-[#58635B]">
                       {ev.event_type} · IP: {ev.source_ip ?? 'n/a'} · {formatDateTime(ev.created_at)}
                     </div>
                   </div>
