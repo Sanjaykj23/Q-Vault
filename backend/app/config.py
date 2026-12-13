@@ -51,9 +51,14 @@ def normalize_async_database_url(raw_url: str) -> tuple[str, dict[str, object]]:
         if mode in {"require", "verify-ca", "verify-full"}:
             connect_args["ssl"] = "require" if mode == "require" else True
 
-    # Railway public proxy URLs often require SSL even without sslmode
+    # Strip libpq-only query params unsupported by asyncpg (e.g. Neon's channel_binding=require)
+    query.pop("channel_binding", None)
+
+    # Railway and Neon public proxy URLs often require SSL even without sslmode
     if parsed.hostname and (
-        "rlwy.net" in parsed.hostname or "railway.app" in parsed.hostname
+        "rlwy.net" in parsed.hostname
+        or "railway.app" in parsed.hostname
+        or "neon.tech" in parsed.hostname
     ):
         connect_args.setdefault("ssl", "require")
 
