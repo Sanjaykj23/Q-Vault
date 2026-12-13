@@ -22,7 +22,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const refreshUser = useCallback(async () => {
     try {
       const me = await authService.me();
-      setUser(me);
+      if (me && typeof me === 'object' && Array.isArray(me.roles)) {
+        setUser(me);
+      } else {
+        setUser(null);
+      }
     } catch {
       setUser(null);
     } finally {
@@ -50,7 +54,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const hasRole = useCallback(
     (...roles: RoleName[]) => {
-      if (!user) return false;
+      if (!user || !Array.isArray(user.roles)) return false;
       return roles.some((r) => user.roles.includes(r));
     },
     [user],
@@ -58,7 +62,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const hasPermission = useCallback(
     (permission: string) => {
-      if (!user) return false;
+      if (!user || !Array.isArray(user.permissions)) return false;
       return user.permissions.includes(permission);
     },
     [user],

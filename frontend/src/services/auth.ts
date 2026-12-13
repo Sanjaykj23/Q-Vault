@@ -37,6 +37,15 @@ export const authService = {
 
   async me(): Promise<User> {
     const res = await apiClient.get<User>('/auth/me');
+    const data = res.data as unknown;
+    if (
+      !data ||
+      typeof data !== 'object' ||
+      !Array.isArray((data as Partial<User>).roles) ||
+      typeof (data as Partial<User>).id !== 'string'
+    ) {
+      throw new Error('Unexpected non-JSON auth response from API.');
+    }
     if (res.data.csrf_token) {
       setCsrfToken(res.data.csrf_token);
     }
