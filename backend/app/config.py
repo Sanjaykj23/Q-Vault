@@ -119,9 +119,14 @@ class Settings(BaseSettings):
     @field_validator("JWT_PRIVATE_KEY", "JWT_PUBLIC_KEY", mode="before")
     @classmethod
     def _unescape_pem_newlines(cls, v: str) -> str:
-        if isinstance(v, str) and "\\n" in v:
-            return v.replace("\\n", "\n")
-        return v or ""
+        if not isinstance(v, str):
+            return ""
+        cleaned = v.strip()
+        if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in {'"', "'"}:
+            cleaned = cleaned[1:-1].strip()
+        if "\\n" in cleaned:
+            cleaned = cleaned.replace("\\n", "\n")
+        return cleaned.replace("\r\n", "\n")
 
     @model_validator(mode="after")
     def _validate_critical_secrets(self) -> Settings:
@@ -150,6 +155,17 @@ class Settings(BaseSettings):
             raise ConfigurationError(
                 "Both JWT_PRIVATE_KEY and JWT_PUBLIC_KEY PEM strings are required."
             )
+        from cryptography.hazmat.primitives import serialization
+
+        try:
+            serialization.load_pem_private_key(
+                self.JWT_PRIVATE_KEY.encode("utf-8"), password=None
+            )
+            serialization.load_pem_public_key(self.JWT_PUBLIC_KEY.encode("utf-8"))
+        except Exception as exc:
+            raise ConfigurationError(
+                "JWT_PRIVATE_KEY or JWT_PUBLIC_KEY is not a valid PEM key."
+            ) from exc
 
         if self.APP_ENV == "production" and not self.COOKIE_SECURE:
             raise ConfigurationError("COOKIE_SECURE must be true in production.")
